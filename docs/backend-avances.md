@@ -15,14 +15,14 @@
 
 | Roadmap (`documento.md` §3) | Estado |
 | :--- | :--- |
-| **1.** Esquema, seed, auth + roles, tasa del día | ✅ Hecho (falta alinear formato al contrato) |
+| **1.** Esquema, seed, auth + roles, tasa del día | ✅ Hecho |
 | Extra: tasa automática desde DolarApi + respaldo sin internet | ✅ Hecho |
-| **2.** CRUD de productos + `POST /api/sales` (moneda dual, vuelto mixto) | ⏳ Pendiente |
+| **2.** CRUD de productos + `POST /api/sales` (moneda dual, vuelto mixto) | ✅ Hecho |
 | **3.** Reporte por stand y reporte general | ⏳ Pendiente |
 | **4.** Catálogo público QR + pago móvil repetido | ⏳ Pendiente |
 | **5.** Sync offline idempotente + `/bootstrap` | ⏳ Pendiente |
 
-Pruebas: **123 pasando, 0 fallando** (`cd backend && npm test`). Cobertura del código de
+Pruebas: **149 pasando, 0 fallando** (`cd backend && npm test`). Cobertura del código de
 endpoints, middlewares y utilidades: 100 % de líneas.
 
 ---
@@ -79,8 +79,17 @@ Detalle completo en `docs/plan-respaldo-tasas.md`.
 ### T8. Pruebas automáticas
 - [x] `node:test` + `supertest` contra una BD aislada `feria_iw_test` (`.env.test`), que se crea sola.
 - [x] DolarApi simulado (mock de `fetch`): no requieren internet.
-- [x] `test/unit/`: utilidades y middlewares. `test/api/`: cada endpoint (casos felices, validaciones, 401/403/404/409/502), restricciones de la BD, transacciones y los dos escenarios sin internet.
+- [x] `test/unit/`: utilidades y middlewares. `test/api/`: cada endpoint (casos felices, validaciones, 401/403/404/409/422/502), restricciones de la BD, transacciones y los dos escenarios sin internet.
 - [x] Verificado que detectan fallos (al romper permisos o el login a propósito, las pruebas fallan).
+
+### T9. Utilidad de dinero y Productos (Paso B4)
+- [x] `src/utils/money.js` copiado exactamente del contrato (§2), con pruebas unitarias (`test/unit/money.test.js`).
+- [x] `GET /api/products?stand_id=&include_inactive=` (emprendedor: su stand; organizador: `stand_id` obligatorio).
+- [x] `POST /api/products`, `PATCH /api/products/:id`, `DELETE /api/products/:id` (soft delete `active = false`, `204`) con control de dueño del stand.
+
+### T10. Ventas (Paso B5)
+- [x] `POST /api/sales` (`emprendedor`) en una transacción: idempotencia por `client_sale_id` (`200` + `already_existed: true`), validación de `rate_applied` (`422 INVALID_RATE`, acepta string o número), precios (`409 PRICE_CHANGED`), cuadre con `checkPayments` (`422 PAYMENT_MISMATCH`), pago móvil duplicado (`409 DUPLICATE_PAGO_MOVIL`) y descuento atómico de stock (`WHERE stock >= qty`, ordenado por `product_id`, `409 STOCK_INSUFICIENTE`).
+- [x] `GET /api/sales?date=&stand_id=&status=` con filtro de fecha en `America/Caracas` y orden `sold_at DESC`.
 
 ---
 
@@ -98,43 +107,29 @@ Detalle completo en `docs/plan-respaldo-tasas.md`.
 | GET | `/api/stands` | organizador |
 | POST | `/api/stands` | organizador |
 | PATCH | `/api/stands/:id` | organizador |
+| GET | `/api/products` | autenticado |
+| POST | `/api/products` | autenticado |
+| PATCH | `/api/products/:id` | autenticado (dueño u organizador) |
+| DELETE | `/api/products/:id` | autenticado (dueño u organizador) |
+| POST | `/api/sales` | emprendedor |
+| GET | `/api/sales` | autenticado |
 
-Formato exacto de cada respuesta: `backend/README.md`.
+Formato exacto de cada respuesta: `backend/README.md` y `docs/contrato-api.md` (v2).
 
 ---
 
-## Diferencias pendientes con `docs/contrato-api.md`
+## Diferencias pendientes con `docs/contrato-api.md` (v2)
 
-Lo implementado se hizo antes de que existiera el contrato. Falta alinear:
-
-- [ ] `GET /api/health`: `time` → `server_time`.
-- [ ] Tasa como string con 4 decimales (`"52.5000"`), campo `updated_by` → `updated_by_name`, `PUT` responde `200` (hoy `201`).
-- [ ] Errores de validación en `details.issues` (hoy `details` es la lista).
-- [ ] Token vencido → `TOKEN_EXPIRED` (hoy `UNAUTHORIZED`).
-- [ ] Error 500 → `INTERNAL_ERROR` (hoy `INTERNAL`).
-- [ ] Stands: `entrepreneur` (objeto o `null`) en lugar de `owners` (lista); `POST` debe poder crear el usuario emprendedor.
-- [ ] Slug o email repetido → `409` con el código del contrato (hoy `DUPLICATE_SLUG`).
-- [ ] Seed: `emprendedor1@feria.com` (`dulces-maria`), `emprendedor2@feria.com` (`artesania-luis`), tasa `"52.5000"`.
-- [ ] Copiar `utils/money.js` del contrato (sección 2).
-
-Lo que el backend tiene **de más** y habría que agregar al contrato (por PR):
-`/rate/status`, `/rate/suggested`, `PUT /rate` con `source`, campos `source`/`rate_date`/`is_today`,
-`PATCH /api/stands/:id`, códigos `BAD_JSON`, `DUPLICATE` y `RATE_PROVIDER_UNAVAILABLE`.
+El contrato v2 se alineó con lo implementado en el backend (`docs/frontend-avances.md` §"Para el backend").
+- [x] Copiar `utils/money.js` del contrato (sección 2).
+- [ ] Por acordar: que `POST /api/stands` pueda crear el usuario emprendedor (`entrepreneur: { name, email, password }`).
 
 ---
 
 ## Tareas pendientes (siguientes pasos)
 
-### P1. Alinear con el contrato
-- [ ] Todo lo de la sección anterior, con sus pruebas actualizadas.
-
-### P2. Productos (Paso B4)
-- [ ] `GET /api/products?stand_id=` (emprendedor: los suyos; organizador: `stand_id` obligatorio).
-- [ ] `POST`, `PATCH /api/products/:id`, `DELETE` (soft delete) con control de dueño del stand.
-
-### P3. Ventas (Paso B5)
-- [ ] `POST /api/sales` en una transacción: idempotencia por `client_sale_id`, validar `rate_applied` y precios, cuadre con `checkPayments`, descuento atómico de stock (`stock >= qty`, ordenado por `product_id`).
-- [ ] `GET /api/sales?date=&stand_id=&status=`.
+### P1. Pendiente por acordar (contrato v2)
+- [ ] Por acordar: `entrepreneur` en `POST /api/stands`.
 
 ### P4. Reportes (Paso B6)
 - [ ] `GET /api/reports/stand` y `GET /api/reports/general` (solo ventas `COMPLETED`, fechas en zona Caracas, neto por método).
