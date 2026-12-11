@@ -4,9 +4,13 @@ import { RateProvider } from './context/RateContext.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import RateConfigPage from './pages/organizer/RateConfigPage.jsx';
-import {
-  DashboardPage, InventoryPage, PosPage, StandReportPage, StandsPage,
-} from './pages/placeholders.jsx';
+import PosPage from './pages/entrepreneur/PosPage.jsx';
+import InventoryPage from './pages/entrepreneur/InventoryPage.jsx';
+import StandReportPage from './pages/entrepreneur/StandReportPage.jsx';
+import DashboardPage from './pages/organizer/DashboardPage.jsx';
+import StandsPage from './pages/organizer/StandsPage.jsx';
+import RateStatusGate from './components/rate/RateStatusGate.jsx';
+import CatalogPage from './pages/public/CatalogPage.jsx';
 
 function HomeRedirect() {
   const { user } = useAuth();
@@ -20,6 +24,7 @@ export default function App() {
         <BrowserRouter>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/stand/:slug" element={<CatalogPage />} />
 
             <Route element={<ProtectedRoute role="emprendedor" />}>
               <Route path="/pos" element={<PosPage />} />
@@ -28,9 +33,11 @@ export default function App() {
             </Route>
 
             <Route element={<ProtectedRoute role="organizador" />}>
-              <Route path="/organizer" element={<DashboardPage />} />
-              <Route path="/organizer/rate" element={<RateConfigPage />} />
-              <Route path="/organizer/stands" element={<StandsPage />} />
+              <Route element={<RateStatusGate />}>
+                <Route path="/organizer" element={<DashboardPage />} />
+                <Route path="/organizer/rate" element={<RateConfigPage />} />
+                <Route path="/organizer/stands" element={<StandsPage />} />
+              </Route>
             </Route>
 
             <Route path="*" element={<HomeRedirect />} />
