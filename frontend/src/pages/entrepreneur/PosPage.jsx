@@ -102,7 +102,7 @@ export default function PosPage() {
             </button>
           }
         >
-          Otro stand vendió el último producto o la referencia ya estaba usada. Revisa y devuelve el dinero o cambia el producto.
+          El producto se agotó en otro equipo o la referencia del Pago Móvil ya estaba usada. Revisa y devuelve el dinero o cambia el producto.
         </Notice>
       )}
       {fromCache && (

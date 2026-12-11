@@ -114,7 +114,7 @@ await expect('Al volver la red: 0 pendientes', `!${has('por enviar')} && ${has('
 await expect('El pastelito vendido en los dos equipos queda en conflicto visible', has('quedó en conflicto'));
 await shot('x04-conflicto');
 await step(`__click('Revisar')`, 800);
-await expect('Panel: motivo del conflicto (agotado)', `__text().includes('pastelito de carne') && /agot/.test(__text())`);
+await expect('Panel: motivo del conflicto (sin stock)', `/pastelito de carne (sin stock suficiente|agotado antes)/.test(__text())`);
 await shot('x05-panel');
 await step(`__click('Ya lo resolví')`, 800);
 await expect('Conflicto marcado como resuelto', `!${has('Con conflicto (')}`);
