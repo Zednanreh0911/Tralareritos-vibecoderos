@@ -64,6 +64,7 @@ const H = `
   window.__clickLabel = (label) => { const b = document.querySelector('[aria-label^="' + label + '"]'); if (!b) throw new Error('No hay: ' + label); b.click(); return true; };
   window.__type = (el, value) => { const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(el, value); el.dispatchEvent(new Event('input', { bubbles: true })); };
   window.__text = () => document.body.innerText;
+  window.__select = (el, value) => { Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(el, value); el.dispatchEvent(new Event('change', { bubbles: true })); };
 `;
 const step = async (expr) => { await evaluate(H + expr); await sleep(500); };
 
@@ -122,6 +123,8 @@ await expect('Falta por cobrar tras pago parcial', `__text().includes('Falta por
 await step(`__click('+ Pago Móvil')`);
 await expect('Confirmar bloqueado sin referencia', `!__btn('Confirmar venta')`);
 await step(`__type(document.querySelector('[aria-label="Número de referencia"]'), '123456')`);
+await expect('Confirmar bloqueado sin banco', `!__btn('Confirmar venta') && __text().includes('Elige el banco')`);
+await step(`__select(document.querySelector('select[aria-label="Banco"]'), '0102')`);
 await expect('Cuadrado con Pago Móvil', `__text().includes('Cuadrado')`);
 await shot('06-mixto');
 await step(`__click('Confirmar venta')`);
@@ -134,6 +137,7 @@ await step(`__clickLabel('Jugo de mora')`);
 await step(`__click('Cobrar')`);
 await step(`__click('Pago Móvil (Bs)')`);
 await step(`__type(document.querySelector('[aria-label="Número de referencia"]'), '123456')`);
+await step(`__select(document.querySelector('select[aria-label="Banco"]'), '0134')`);
 await step(`__click('Confirmar venta')`);
 await sleep(800);
 await expect('Bloquea referencia repetida', `__text().includes('ya registrada')`);

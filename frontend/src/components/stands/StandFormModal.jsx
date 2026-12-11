@@ -7,10 +7,16 @@ import { NetworkError } from '../../api/client.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// Crear (con la cuenta del emprendedor) o editar un stand. stand = null → crear.
+// mode 'create': stand nuevo con la cuenta del emprendedor (POST /stands)
+// mode 'edit':   nombre y descripción (PATCH /stands/:id)
+// mode 'owner':  agrega una cuenta de emprendedor a un stand existente (POST /stands/:id/entrepreneurs)
 // Se monta de nuevo cada vez que se abre (key en el padre).
-export default function StandFormModal({ stand, onClose, onSaved }) {
-  const editing = Boolean(stand);
+const TITLES = { create: 'Nuevo stand', edit: 'Editar stand', owner: 'Agregar emprendedor' };
+const SUBMIT = { create: 'Crear stand', edit: 'Guardar cambios', owner: 'Crear cuenta' };
+
+export default function StandFormModal({ mode = 'create', stand, onClose, onSaved }) {
+  const withOwner = mode !== 'edit';
+  const withStand = mode !== 'owner';
   const [name, setName] = useState(stand?.name ?? '');
   const [description, setDescription] = useState(stand?.description ?? '');
   const [ownerName, setOwnerName] = useState('');
@@ -20,8 +26,8 @@ export default function StandFormModal({ stand, onClose, onSaved }) {
   const [error, setError] = useState('');
 
   const emailOk = EMAIL_RE.test(email.trim());
-  const ownerOk = editing || (ownerName.trim().length >= 2 && emailOk && password.length >= 6);
-  const valid = name.trim().length >= 2 && ownerOk;
+  const ownerOk = !withOwner || (ownerName.trim().length >= 2 && emailOk && password.length >= 6);
+  const valid = (!withStand || name.trim().length >= 2) && ownerOk;
 
   async function onSubmit(e) {
     e.preventDefault();
@@ -29,12 +35,15 @@ export default function StandFormModal({ stand, onClose, onSaved }) {
     setSaving(true);
     setError('');
     const data = { name: name.trim(), description: description.trim() || null };
+    const entrepreneur = { name: ownerName.trim(), email: email.trim().toLowerCase(), password };
     try {
-      if (editing) {
+      if (mode === 'edit') {
         const { stand: saved } = await standsApi.update(stand.id, data);
         onSaved(saved, null);
+      } else if (mode === 'owner') {
+        const { stand: saved } = await standsApi.addEntrepreneur(stand.id, entrepreneur);
+        onSaved(saved, entrepreneur);
       } else {
-        const entrepreneur = { name: ownerName.trim(), email: email.trim().toLowerCase(), password };
         const { stand: saved } = await standsApi.create({ ...data, entrepreneur });
         onSaved(saved, entrepreneur);
       }
@@ -45,35 +54,44 @@ export default function StandFormModal({ stand, onClose, onSaved }) {
   }
 
   return (
-    <Modal open onClose={onClose} title={editing ? 'Editar stand' : 'Nuevo stand'}>
+    <Modal open onClose={onClose} title={TITLES[mode]}>
       <form onSubmit={onSubmit} className="grid gap-4">
-        <div>
-          <label className="label" htmlFor="s-name">Nombre del stand</label>
-          <input
-            id="s-name"
-            className="input"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Ej. Dulces de la Abuela"
-            maxLength={80}
-            required
-          />
-        </div>
-        <div>
-          <label className="label" htmlFor="s-desc">
-            Descripción <span className="font-normal text-muted">(opcional, sale en el catálogo QR)</span>
-          </label>
-          <input
-            id="s-desc"
-            className="input"
-            value={description ?? ''}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Ej. Postres caseros tachirenses"
-            maxLength={500}
-          />
-        </div>
+        {mode === 'owner' && (
+          <p className="text-sm">
+            Stand <strong>{stand.name}</strong>: el emprendedor podrá entrar a su caja con este correo y clave.
+          </p>
+        )}
+        {withStand && (
+          <>
+            <div>
+              <label className="label" htmlFor="s-name">Nombre del stand</label>
+              <input
+                id="s-name"
+                className="input"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Ej. Dulces de la Abuela"
+                maxLength={80}
+                required
+              />
+            </div>
+            <div>
+              <label className="label" htmlFor="s-desc">
+                Descripción <span className="font-normal text-muted">(opcional, sale en el catálogo QR)</span>
+              </label>
+              <input
+                id="s-desc"
+                className="input"
+                value={description ?? ''}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Ej. Postres caseros tachirenses"
+                maxLength={500}
+              />
+            </div>
+          </>
+        )}
 
-        {!editing && (
+        {withOwner && (
           <fieldset className="grid gap-4 rounded-brand-md border-2 border-line p-4">
             <legend className="px-1 text-sm font-bold">Cuenta del emprendedor</legend>
             <div>
@@ -114,7 +132,7 @@ export default function StandFormModal({ stand, onClose, onSaved }) {
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <button type="button" className="btn btn-ghost" onClick={onClose}>Cancelar</button>
           <button type="submit" className="btn btn-primary" disabled={!valid || saving}>
-            {saving ? <LoaderCircle size={18} className="animate-spin" /> : editing ? 'Guardar cambios' : 'Crear stand'}
+            {saving ? <LoaderCircle size={18} className="animate-spin" /> : SUBMIT[mode]}
           </button>
         </div>
       </form>

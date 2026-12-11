@@ -6,6 +6,7 @@ import { createSeed } from './mockData.js';
 import { checkPayments, computeTotals, parseRate, usdToBs, METHOD_CURRENCY } from '../../utils/money.js';
 import { uuid } from '../../utils/uuid.js';
 import { summarizeSales as summarize } from '../../utils/reports.js';
+import { NATIONAL_BANKS, isValidBankCode } from '../../utils/banks.js';
 
 // v2: datos alineados con el seed del backend (cambiar la versión borra los datos viejos)
 const DB_KEY = 'iw.mockdb.v2';
@@ -109,6 +110,10 @@ function validateSaleInput(input) {
     if (METHOD_CURRENCY[p.method] !== p.currency) issues.push(`currency no coincide con ${p.method}`);
     if (p.method === 'PAGO_MOVIL' && p.direction === 'IN' && !/^\d{4,20}$/.test(p.reference_code ?? ''))
       issues.push('Pago Móvil requiere referencia de 4 a 20 dígitos');
+    if (p.method === 'PAGO_MOVIL' && p.direction === 'IN' && !isValidBankCode(p.bank_code))
+      issues.push('Código de banco obligatorio para Pago Móvil');
+    else if (p.bank_code != null && p.bank_code !== '' && !isValidBankCode(p.bank_code))
+      issues.push('Código de banco nacional no válido');
   }
   return issues;
 }
@@ -242,6 +247,8 @@ export async function handleMock(method, fullPath, body, token) {
 
   if (route === 'GET /settings/rate') return ok(rateResponse(db));
 
+  if (route === 'GET /payments/banks') return ok({ banks: NATIONAL_BANKS });
+
   if ((m = path.match(/^\/public\/stands\/([^/]+)\/catalog$/)) && method === 'GET') {
     const stand = db.stands.find((s) => s.slug === m[1] && s.active);
     if (!stand) return fail(404, 'STAND_NOT_FOUND', 'Ese stand no existe');
@@ -310,6 +317,20 @@ export async function handleMock(method, fullPath, body, token) {
     return fail(502, 'RATE_PROVIDER_UNAVAILABLE', 'No se pudo consultar la tasa externa; ingrésala manualmente');
   }
 
+  if ((m = path.match(/^\/stands\/([^/]+)\/entrepreneurs$/)) && method === 'POST') {
+    if ((denied = requireRole('organizador'))) return denied;
+    const stand = db.stands.find((s) => s.id === m[1]);
+    if (!stand) return fail(404, 'NOT_FOUND', 'Stand no encontrado');
+    const email = body?.email?.trim().toLowerCase();
+    if (!body?.name?.trim() || !email || (body.password ?? '').length < 6)
+      return fail(400, 'VALIDATION_ERROR', 'Nombre, correo y clave (mínimo 6) son obligatorios');
+    if (db.users.some((u) => u.email === email))
+      return fail(409, 'DUPLICATE', `Ya existe un usuario con el correo "${email}"`);
+    db.users.push({ id: uuid(), name: body.name.trim(), email, password: body.password, role: 'emprendedor', stand_id: stand.id });
+    save(db);
+    return ok({ stand: standResponse(db, stand) }, 201);
+  }
+
   if ((m = path.match(/^\/stands\/([^/]+)$/)) && method === 'PATCH') {
     if ((denied = requireRole('organizador'))) return denied;
     const stand = db.stands.find((s) => s.id === m[1]);
@@ -339,7 +360,7 @@ export async function handleMock(method, fullPath, body, token) {
       return fail(409, 'DUPLICATE_SLUG', `Ya existe un stand con el slug "${slug}"`);
     const ent = body.entrepreneur;
     if (ent?.email && db.users.some((u) => u.email === ent.email.trim().toLowerCase()))
-      return fail(409, 'VALIDATION_ERROR', `El correo ${ent.email} ya está registrado`);
+      return fail(409, 'DUPLICATE', `Ya existe un usuario con el correo "${ent.email}"`);
     const stand = { id: uuid(), name, slug, description: body.description ?? null, active: true, created_at: new Date().toISOString() };
     db.stands.push(stand);
     if (ent?.email) {

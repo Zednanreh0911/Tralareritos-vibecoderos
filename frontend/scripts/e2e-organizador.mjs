@@ -121,6 +121,20 @@ await step(`__btn('Desactivar', ${card('Dulces de la Abuela')}).click()`, 1000);
 await expect('Stand desactivado', `${card('Dulces de la Abuela')}.innerText.toLowerCase().includes('inactivo')`);
 await shot('o04-stands');
 
+// Stand sin dueño (creado por la API) → "Agregar emprendedor" (POST /stands/:id/entrepreneurs)
+await call('POST', '/stands', { name: 'Stand Sin Dueño' }, orgToken);
+await b.goto(BASE + '/organizer/stands');
+await step(`__btn('Agregar emprendedor', ${card('Stand Sin Dueño')}).click()`);
+await step(`
+  __type(document.querySelector('#s-owner'), 'Pedro Gómez');
+  __type(document.querySelector('#s-email'), 'pedro@feria.com');
+  __type(document.querySelector('#s-pass'), 'feria123');
+`);
+await step(`__click('Crear cuenta')`, 1200);
+await expect('Emprendedor agregado al stand sin dueño', `${card('Stand Sin Dueño')}.innerText.includes('pedro@feria.com')`);
+const pedro = await call('POST', '/auth/login', { email: 'pedro@feria.com', password: 'feria123' }).catch(() => null);
+await expect('El emprendedor agregado puede iniciar sesión', String(Boolean(pedro?.token)));
+
 // Móvil
 await b.mobile();
 await b.goto(BASE + '/organizer');

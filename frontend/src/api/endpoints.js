@@ -22,6 +22,7 @@ export const standsApi = {
   list: () => api.get('/stands'),
   create: (data) => api.post('/stands', data),
   update: (id, data) => api.patch(`/stands/${id}`, data),
+  addEntrepreneur: (id, data) => api.post(`/stands/${id}/entrepreneurs`, data),
 };
 
 export const productsApi = {
@@ -48,4 +49,5 @@ export const publicApi = {
 
 export const paymentsApi = {
   checkReference: (ref) => api.get(`/payments/check-reference${qs({ ref })}`),
+  banks: () => api.get('/payments/banks', { auth: false }),
 };

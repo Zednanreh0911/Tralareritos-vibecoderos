@@ -8,12 +8,13 @@ import { useRate } from '../../context/RateContext.jsx';
 import { centsToInput, fmtRate, parseAmountInput } from '../../utils/format.js';
 import { uuid } from '../../utils/uuid.js';
 import { METHODS } from '../../utils/paymentMethods.js';
+import { isValidBankCode } from '../../utils/banks.js';
+import { useBanks } from '../../hooks/useBanks.js';
 import {
   METHOD_CURRENCY, TOLERANCE_BS_CENTS, bsToUsd, checkPayments, computeTotals, fmtBs, fmtUsd, usdToBs,
 } from '../../utils/money.js';
 
 const REF_RE = /^\d{4,20}$/;
-const BANK_RE = /^\d{4}$/;
 
 // Monto en $ equivalente a `bs` céntimos. Se redondea normal (ej. vuelto de $2, no $1,99);
 // solo si ese redondeo rompe el cuadre se ajusta: hacia arriba al cobrar, hacia abajo al dar vuelto.
@@ -42,6 +43,7 @@ const newLine = (direction, method, amountCents) => ({
  */
 export default function PaymentModal({ items, onClose, onSaved, onStale }) {
   const { rate, rateE4 } = useRate();
+  const banks = useBanks();
   const [frozen] = useState(() => ({ rate, rateE4, clientSaleId: uuid() }));
   const [lines, setLines] = useState([]);
   const [saving, setSaving] = useState(false);
@@ -81,7 +83,11 @@ export default function PaymentModal({ items, onClose, onSaved, onStale }) {
       else if (refsSeen.has(ref)) lineIssues[l.key] = 'Referencia repetida en esta venta';
       refsSeen.set(ref, l.key);
     }
-    if (l.bank.trim() && !BANK_RE.test(l.bank.trim())) lineIssues[l.key] = lineIssues[l.key] ?? 'Banco: 4 dígitos (ej. 0102)';
+    // Banco: obligatorio al cobrar por Pago Móvil; en un vuelto es opcional (contrato §4)
+    if (l.method === 'PAGO_MOVIL') {
+      if (l.direction === 'IN' && !l.bank) lineIssues[l.key] = lineIssues[l.key] ?? 'Elige el banco del Pago Móvil';
+      else if (l.bank && !isValidBankCode(l.bank, banks)) lineIssues[l.key] = lineIssues[l.key] ?? 'Banco no válido';
+    }
   }
   const hasIn = payments.some((p) => p.direction === 'IN');
   const canConfirm = TOL_OK && hasIn && Object.keys(lineIssues).length === 0
@@ -121,7 +127,7 @@ export default function PaymentModal({ items, onClose, onSaved, onStale }) {
         currency: p.currency,
         amount_cents: p.amount_cents,
         ...(p.method === 'PAGO_MOVIL' && p.reference.trim() && { reference_code: p.reference.trim() }),
-        ...(p.method === 'PAGO_MOVIL' && p.bank.trim() && { bank_code: p.bank.trim() }),
+        ...(p.method === 'PAGO_MOVIL' && p.bank && { bank_code: p.bank }),
       })),
     };
     try {
@@ -202,6 +208,7 @@ export default function PaymentModal({ items, onClose, onSaved, onStale }) {
               key={l.key}
               line={l}
               rateE4={frozen.rateE4}
+              banks={banks}
               issue={refErrors[l.key] ?? lineIssues[l.key]}
               onChange={(patch) => update(l.key, patch)}
               onRemove={() => remove(l.key)}
@@ -251,6 +258,7 @@ export default function PaymentModal({ items, onClose, onSaved, onStale }) {
                 key={l.key}
                 line={l}
                 rateE4={frozen.rateE4}
+                banks={banks}
                 issue={lineIssues[l.key]}
                 onChange={(patch) => update(l.key, patch)}
                 onRemove={() => remove(l.key)}
@@ -297,7 +305,7 @@ export default function PaymentModal({ items, onClose, onSaved, onStale }) {
   );
 }
 
-function PaymentLine({ line, rateE4, issue, onChange, onRemove }) {
+function PaymentLine({ line, rateE4, banks, issue, onChange, onRemove }) {
   const meta = METHODS[line.method];
   const isUsd = line.currency === 'USD';
   const needsRef = line.method === 'PAGO_MOVIL' && line.direction === 'IN';
@@ -333,7 +341,7 @@ function PaymentLine({ line, rateE4, issue, onChange, onRemove }) {
       )}
 
       {line.method === 'PAGO_MOVIL' && (
-        <div className="mt-2 grid grid-cols-[1fr_7rem] gap-2">
+        <div className="mt-2 grid gap-2 sm:grid-cols-2">
           <input
             inputMode="numeric"
             className="input py-2 tabular-nums"
@@ -343,15 +351,17 @@ function PaymentLine({ line, rateE4, issue, onChange, onRemove }) {
             aria-label="Número de referencia"
             maxLength={20}
           />
-          <input
-            inputMode="numeric"
-            className="input py-2 tabular-nums"
-            placeholder="Banco"
+          <select
+            className={`input py-2 ${line.bank ? '' : 'text-muted'}`}
             value={line.bank}
-            onChange={(e) => onChange({ bank: e.target.value.replace(/\D/g, '') })}
-            aria-label="Código del banco (opcional)"
-            maxLength={4}
-          />
+            onChange={(e) => onChange({ bank: e.target.value })}
+            aria-label={needsRef ? 'Banco' : 'Banco (opcional)'}
+          >
+            <option value="">{needsRef ? 'Banco *' : 'Banco (opcional)'}</option>
+            {banks.map((b) => (
+              <option key={b.code} value={b.code}>{b.code} · {b.name}</option>
+            ))}
+          </select>
         </div>
       )}
 

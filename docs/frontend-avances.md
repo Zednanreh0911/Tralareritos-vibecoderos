@@ -13,10 +13,12 @@
 
 ## ▶️ Retomar aquí (estado al cerrar la sesión del 11/12/2026)
 
-**Rama de trabajo del frontend:** `feat/fe-pos` (ya incluye todo `main` hasta `260ca79`). El backend trabaja en `backend`.
-`main` todavía **no** tiene F2/F3/F4/F5/F6: hay que fusionar `feat/fe-pos` → `main` cuando el equipo lo apruebe.
+**Rama de trabajo del frontend:** `feat/fe-pos`. El backend trabaja en `backend`.
+**`main` tiene todo** (frontend F2–F6 + backend hasta `7990037`): se fusionó el 11/12/2026 con todas las pruebas en verde.
 
 **Lo último que se hizo:**
+- **Fusión con el backend `7990037`:** el Pago Móvil ahora exige banco → la caja usa un desplegable de bancos nacionales (copia local en `utils/banks.js`, se actualiza con `GET /api/payments/banks`). Stands: el backend ya crea la cuenta del emprendedor, y el organizador puede **agregar emprendedor** a un stand sin cuenta (`POST /stands/:id/entrepreneurs`). Pruebas: backend 158/158; e2e caja 19/19, reporte 13/13, organizador 22/22, catálogo 11/11.
+- ⚠️ Un backend que ya estaba corriendo antes de la fusión **hay que reiniciarlo** (`npm start`) para que tenga los bancos y los emprendedores.
 - **F2 Organizador** terminado: resumen de la feria (`/organizer`) con plan B hasta que exista `/reports/general`, stands (crear con cuenta del emprendedor, editar, activar/desactivar, QR) y aviso "Falta la tasa de hoy". Solo se ofrece la **tasa BCV** (decisión del equipo: no se muestra la paralela). Probado con backend real (20/20).
 - **F6 Catálogo por QR** (`/stand/:slug`, público): precios en $ y en Bs con la tasa BCV del día, se refresca cada minuto, marca agotados y "quedan N", guarda la última copia para verse sin conexión. QR en Inventario ("QR del catálogo") y en cada stand del organizador, con cartel imprimible. **Probado solo con el simulador** (11/11): el backend aún no tiene `GET /api/public/stands/:slug/catalog`.
 - **F5 Reporte del día del stand** (`/reports`) terminado y probado contra el backend real (13/13). Como el backend aún no tiene `GET /api/reports/stand`, el front calcula el resumen con las ventas del día (plan B automático ante el 404); cuando el endpoint exista se usa solo, sin cambios.
@@ -134,7 +136,7 @@ Los scripts nuevos comparten `scripts/lib/browser.mjs` (Chrome headless sin depe
 - [x] Carrito con +/−, total en $ y Bs; barra inferior fija en móvil.
 - [x] Aviso si no hay tasa descargada (bloquea el cobro) o si la tasa no es de hoy (`is_today: false`).
 - [x] `PaymentModal`: congela la tasa y genera el `client_sale_id` una sola vez al abrir.
-  - Pagos combinados en Divisas ($), Efectivo (Bs) y Pago Móvil (referencia obligatoria, banco opcional).
+  - Pagos combinados en Divisas ($), Efectivo (Bs) y Pago Móvil (referencia y **banco obligatorios** al cobrar; banco de la lista oficial, opcional en un vuelto).
   - Cada botón de método agrega una línea con el monto exacto que falta (editable).
   - Vuelto mixto: "Vuelto en $", "Completar restante en Bs", "Restante por Pago Móvil".
   - "Confirmar venta" solo con el cuadre de `checkPayments` (misma tolerancia que el backend).
@@ -167,14 +169,12 @@ Los scripts nuevos comparten `scripts/lib/browser.mjs` (Chrome headless sin depe
 ## Por acordar con el backend
 
 - **Tolerancia del cuadre con tasas altas.** `TOLERANCE_BS_CENTS = 100` (Bs 1,00) se pensó con tasa ~52. Con la tasa real (~939 Bs/$) un centavo de dólar vale Bs 9,39, así que un pago en $ redondeado al centavo puede quedar hasta ~Bs 4,70 por encima o por debajo y no cuadra: la caja obliga a completar esos bolívares con otra línea. El frontend ya redondea lo mejor posible (ej. vuelto de $2,00 y no $1,99), pero para pagos mixtos conviene que la tolerancia sea **medio centavo de dólar en Bs**: `max(100, ceil(usdToBs(1, rateE4) / 2))`. Es un cambio a `money.js` y debe hacerse en los dos lados a la vez.
-- **Crear la cuenta del emprendedor desde `POST /api/stands`** (contrato §5.4): hoy el backend ignora `entrepreneur` y el stand queda sin dueño. El front ya lo envía y lo muestra. Si prefieren otro endpoint para crear usuarios, avisar.
 - Detalle menor: el mensaje de `DUPLICATE_PAGO_MOVIL` del backend no incluye la hora de la venta original (`details.used_at` sí viene); el front lo muestra igual.
 
 ### Lo que el frontend necesita del backend, en orden
 1. **P6 Sync offline** `POST /api/sales/sync` (F8, el giro de las 12:30). Es lo más urgente.
 2. **P5 Catálogo público** `GET /api/public/stands/:slug/catalog` (el QR ya está listo en el front) y `GET /api/payments/check-reference` (F7).
-3. `entrepreneur` en `POST /api/stands`.
-4. **P4 Reportes:** `GET /api/reports/stand` y `GET /api/reports/general`. El front ya funciona sin ellos (plan B), así que es lo menos urgente.
+3. **P4 Reportes:** `GET /api/reports/stand` y `GET /api/reports/general`. El front ya funciona sin ellos (plan B), así que es lo menos urgente.
 
 ---
 

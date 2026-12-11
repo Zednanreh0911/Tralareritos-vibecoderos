@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { LoaderCircle, Pencil, Plus, Power, QrCode, RefreshCw, Store, UserRound } from 'lucide-react';
+import { LoaderCircle, Pencil, Plus, Power, QrCode, RefreshCw, Store, UserPlus, UserRound } from 'lucide-react';
 import PageHeader from '../../components/PageHeader.jsx';
 import Notice from '../../components/Notice.jsx';
 import StandFormModal from '../../components/stands/StandFormModal.jsx';
@@ -11,7 +11,7 @@ export default function StandsPage() {
   const [stands, setStands] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [editing, setEditing] = useState(null); // null | 'new' | stand
+  const [form, setForm] = useState(null); // null | { mode: 'create' | 'edit' | 'owner', stand? }
   const [formKey, setFormKey] = useState(0);
   const [busyId, setBusyId] = useState(null);
   const [notice, setNotice] = useState(null); // { type, title, text }
@@ -40,21 +40,22 @@ export default function StandsPage() {
       return next.sort((a, b) => a.name.localeCompare(b.name));
     });
 
-  function openForm(target) {
+  function openForm(mode, stand = null) {
     setFormKey((k) => k + 1);
-    setEditing(target);
+    setForm({ mode, stand });
     setNotice(null);
   }
 
   function onSaved(stand, entrepreneur) {
+    const mode = form?.mode;
     upsert(stand);
-    setEditing(null);
+    setForm(null);
     if (!entrepreneur) {
       setNotice({ type: 'ok', title: 'Stand actualizado', text: stand.name });
     } else if (stand.owners?.some((o) => o.email === entrepreneur.email)) {
       setNotice({
         type: 'ok',
-        title: `Stand "${stand.name}" creado`,
+        title: mode === 'owner' ? `Cuenta creada en "${stand.name}"` : `Stand "${stand.name}" creado`,
         text: `El emprendedor entra con ${entrepreneur.email} y la clave que le asignaste.`,
       });
     } else {
@@ -92,7 +93,7 @@ export default function StandsPage() {
         title="Stands"
         subtitle={loading ? 'Emprendimientos de la feria' : `${activeCount} activos de ${stands.length}`}
       >
-        <button type="button" className="btn btn-primary" onClick={() => openForm('new')}>
+        <button type="button" className="btn btn-primary" onClick={() => openForm('create')}>
           <Plus size={18} /> Nuevo stand
         </button>
       </PageHeader>
@@ -123,7 +124,7 @@ export default function StandsPage() {
         <div className="card flex flex-col items-center gap-3 px-6 py-14 text-center">
           <Store size={36} className="text-mascot" aria-hidden="true" />
           <p className="font-display text-lg uppercase">Aún no hay stands</p>
-          <button type="button" className="btn btn-primary" onClick={() => openForm('new')}>
+          <button type="button" className="btn btn-primary" onClick={() => openForm('create')}>
             <Plus size={18} /> Crear el primero
           </button>
         </div>
@@ -156,7 +157,12 @@ export default function StandsPage() {
                     </p>
                   ))
                 ) : (
-                  <p className="font-semibold text-warn">Sin cuenta de emprendedor</p>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-semibold text-warn">Sin cuenta de emprendedor</p>
+                    <button type="button" className="btn btn-ghost px-3 py-1.5 text-sm" onClick={() => openForm('owner', s)}>
+                      <UserPlus size={14} /> Agregar emprendedor
+                    </button>
+                  </div>
                 )}
               </div>
 
@@ -166,7 +172,7 @@ export default function StandsPage() {
                     <QrCode size={14} /> QR
                   </button>
                 )}
-                <button type="button" className="btn btn-ghost px-3 py-1.5 text-sm" onClick={() => openForm(s)}>
+                <button type="button" className="btn btn-ghost px-3 py-1.5 text-sm" onClick={() => openForm('edit', s)}>
                   <Pencil size={14} /> Editar
                 </button>
                 <button
@@ -186,11 +192,12 @@ export default function StandsPage() {
 
       {qrStand && <StandQrModal stand={qrStand} onClose={() => setQrStand(null)} />}
 
-      {editing && (
+      {form && (
         <StandFormModal
           key={formKey}
-          stand={editing === 'new' ? null : editing}
-          onClose={() => setEditing(null)}
+          mode={form.mode}
+          stand={form.stand}
+          onClose={() => setForm(null)}
           onSaved={onSaved}
         />
       )}
