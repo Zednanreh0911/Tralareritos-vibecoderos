@@ -5,6 +5,8 @@ import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
 import authRoutes from './modules/auth/auth.routes.js';
 import settingsRoutes from './modules/settings/settings.routes.js';
 import standsRoutes from './modules/stands/stands.routes.js';
+import productsRoutes from './modules/products/products.routes.js';
+import salesRoutes from './modules/sales/sales.routes.js';
 
 export const app = express();
 
@@ -15,6 +17,8 @@ app.get('/api/health', (_req, res) => res.json({ ok: true, time: new Date().toIS
 app.use('/api/auth', authRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/stands', standsRoutes);
+app.use('/api/products', productsRoutes);
+app.use('/api/sales', salesRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
