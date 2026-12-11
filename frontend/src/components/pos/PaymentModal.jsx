@@ -42,6 +42,41 @@ const newLine = (direction, method, amountCents) => ({
  * congela la tasa y genera el client_sale_id UNA vez, así reintentar nunca duplica.
  * items: [{ product, quantity }]
  */
+// Confeti con los colores de la marca (solo CSS; posiciones fijas, sin azar en el render)
+const CONFETTI_COLORS = ['#f5861f', '#5aa8f5', '#ffcf8a', '#2f7fd6', '#ffffff', '#e8670f'];
+const CONFETTI = Array.from({ length: 22 }, (_, i) => {
+  const angle = (i / 22) * Math.PI * 2 + (i % 3) * 0.3;
+  const dist = 90 + ((i * 37) % 70);
+  return {
+    x: `${Math.round(Math.cos(angle) * dist * 1.25)}px`,
+    y: `${Math.round(Math.sin(angle) * dist - 40 + ((i * 13) % 50))}px`,
+    r: `${((i * 97) % 720) - 360}deg`,
+    d: `${120 + (i % 5) * 25}ms`,
+    color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+    round: i % 4 === 0,
+  };
+});
+
+function Confetti() {
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+      {CONFETTI.map((c, i) => (
+        <span
+          key={i}
+          className="confetti-piece"
+          style={{
+            '--x': c.x, '--y': c.y, '--r': c.r, '--d': c.d,
+            background: c.color,
+            borderRadius: c.round ? '999px' : undefined,
+            width: c.round ? '10px' : undefined,
+            height: c.round ? '10px' : undefined,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
 export default function PaymentModal({ items, onClose, onSaved, onStale }) {
   const { rate, rateE4 } = useRate();
   const { user } = useAuth();
@@ -167,15 +202,22 @@ export default function PaymentModal({ items, onClose, onSaved, onStale }) {
     const offline = done.result.offline;
     return (
       <Modal open onClose={onClose} title={offline ? 'Venta guardada sin conexión' : 'Venta registrada'} size="sm">
-        <div className="flex flex-col items-center text-center">
-          <div
-            className={`grid h-16 w-16 place-items-center rounded-full border-2 border-ink shadow-hard-sm ${
-              offline ? 'bg-warn-bg text-warn' : 'bg-ok-bg text-ok'
-            }`}
-          >
-            {offline ? <CloudOff size={32} /> : <CircleCheck size={34} />}
+        <div className="relative flex flex-col items-center text-center">
+          {!offline && <Confetti />}
+          <div className="relative">
+            <span
+              className={`ring-pulse absolute inset-0 rounded-full border-4 ${offline ? 'border-warn' : 'border-ok'}`}
+              aria-hidden="true"
+            />
+            <div
+              className={`anim-stamp relative grid h-16 w-16 place-items-center rounded-full border-2 border-ink shadow-hard-sm ${
+                offline ? 'bg-warn-bg text-warn' : 'bg-ok-bg text-ok'
+              }`}
+            >
+              {offline ? <CloudOff size={32} /> : <CircleCheck size={34} />}
+            </div>
           </div>
-          <p className="mt-4 font-display text-4xl tabular-nums">{fmtUsd(done.totals.total_usd_cents)}</p>
+          <p className="anim-rise mt-4 font-display text-4xl tabular-nums" style={{ '--d': '250ms' }}>{fmtUsd(done.totals.total_usd_cents)}</p>
           <p className="text-muted tabular-nums">{fmtBs(done.totals.total_bs_cents)}</p>
           {offline && (
             <p className="mt-2 text-sm font-semibold text-warn">
@@ -185,11 +227,11 @@ export default function PaymentModal({ items, onClose, onSaved, onStale }) {
           {done.result.already_existed && (
             <p className="mt-2 text-sm text-muted">Esta venta ya estaba registrada; no se duplicó.</p>
           )}
-          <div className="mt-5 w-full rounded-brand-md border-2 border-ink bg-cream/60 px-4 py-3">
+          <div className="anim-pop mt-5 w-full rounded-brand-md border-2 border-ink bg-cream/60 px-4 py-3" style={{ '--d': '400ms' }}>
             <p className="text-xs font-bold uppercase text-muted">Vuelto a entregar</p>
             <p className="mt-0.5 font-display text-xl tabular-nums">{changeText ?? 'Sin vuelto'}</p>
           </div>
-          <button type="button" className="btn btn-primary mt-5 w-full py-3 text-base" onClick={onClose} data-autofocus>
+          <button type="button" className="btn btn-primary btn-shine mt-5 w-full py-3 text-base" onClick={onClose} data-autofocus>
             Nueva venta
           </button>
         </div>

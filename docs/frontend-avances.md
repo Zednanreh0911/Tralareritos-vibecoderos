@@ -1,7 +1,7 @@
 # Avances del Frontend — Feria de la IW
 
 > Registro de lo que se ha desarrollado en `frontend/`, lo pendiente y las decisiones tomadas.
-> Última actualización: 11/12/2026 — todo el reto en `main`; túnel para pruebas en teléfono; barra responsiva.
+> Última actualización: 11/12/2026 — estado final: reto completo + animaciones, todo en `main`.
 >
 > Documentos relacionados:
 > - `docs/contrato-api.md` — contrato frontend/backend (**v2**; manda sobre todo lo demás).
@@ -11,9 +11,13 @@
 
 ---
 
-## ▶️ Retomar aquí (estado al cerrar la sesión del 11/12/2026)
+## ▶️ Retomar aquí (estado final, 11/12/2026)
 
-**Todo el reto está hecho y en `main`** (`088be8c`, igual a `feat/fe-pos`). No hay cambios sin subir. Todos los servidores y el túnel quedaron apagados; la base `feria_iw` quedó con los datos iniciales.
+**Proyecto cerrado: todo el reto + las animaciones están en `main`** (igual a `feat/fe-pos`). No hay cambios sin subir. Servidores apagados; la base `feria_iw` quedó con los datos iniciales (`npm run seed`).
+
+**Últimas pruebas, todas en verde contra el backend real:** caja 19/19, reporte 13/13, organizador 22/22, sin internet 18/18 (build), catálogo 11/11 (simulador).
+
+⚠️ Para correr el e2e sin internet con el build en `:4173`, el backend debe aceptar ese origen: `CORS_ORIGIN="http://localhost:5173,http://localhost:4173,http://localhost:5174" npm start` en `backend/` (sin tocar `.env`).
 
 **Para empezar algo nuevo:**
 1. `git checkout feat/fe-pos && git pull origin main` (y `git fetch` para ver si el backend subió algo en `backend`/`main`; leer `docs/backend-avances.md`).
@@ -199,6 +203,12 @@ Los scripts nuevos comparten `scripts/lib/browser.mjs` (Chrome headless sin depe
 - [x] Mismos datos que `backend/src/db/seed.js`. Se guarda en `localStorage` (`iw.mockdb.v2`).
 - [x] Con `VITE_USE_MOCKS=false` en `frontend/.env.local` se usa el backend real (`VITE_API_URL`, por defecto `http://localhost:4000/api`).
 
+### Animaciones (estética)
+- [x] Solo CSS (`src/index.css`, sección "Animaciones"): sin librerías, funcionan sin internet; con "reducir movimiento" del sistema se apagan.
+- [x] **Login:** engranajes del icono girando al fondo con paralaje del mouse, mascota flotando (≥ 1280 px), titular que sube línea por línea, subrayado naranja en "caja", etiquetas que aparecen y flotan, cinta de precaución que corre, tarjeta que entra con su sombra, sacudida al equivocarse y **telón** marino con la mascota ("¡A vender!" / "¡Bienvenido!") antes de navegar (~0,75 s).
+- [x] **Resto:** páginas con fundido, títulos que suben, tarjetas y listas en cascada (`.stagger`), modales que suben como hoja en el teléfono, contador del carrito y total que rebotan, destello en "Cobrar", y en "Venta registrada" sello + anillo + confeti de la marca.
+- [x] Los e2e esperan a salir de `/login` (por el telón) en vez de un tiempo fijo.
+
 ### Marca
 - [x] Logo horizontal, mascota y favicons oficiales en `frontend/public/` (copiados de `/logo`, que no se sube a GitHub).
 - [x] Paleta marino + naranja casco, Archivo Black + Inter (fuentes locales, funcionan offline), cuadrícula de plano, botones con contorno y sombra sólida.
@@ -256,3 +266,4 @@ Usuarios (clave `feria123`): `organizador@feria.com`, `arepas@feria.com`, `artes
 | 11/12/2026 | — | F2 panel del organizador (solo tasa BCV) y F6 catálogo por QR |
 | 11/12/2026 | `546505d` | F8 vender sin internet (Dexie + sync + PWA); probado con el sync del backend `393fcce` |
 | 11/12/2026 | `088be8c` | Todo a `main`: F8, arreglo del catálogo QR, túnel, barra responsiva |
+| 11/12/2026 | — | Animaciones: login con telón, cascadas, modales y confeti de venta (rama `feat/fe-pos`) |

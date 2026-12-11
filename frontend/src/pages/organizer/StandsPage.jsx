@@ -129,7 +129,7 @@ export default function StandsPage() {
           </button>
         </div>
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2">
+        <ul className="stagger grid gap-4 md:grid-cols-2">
           {stands.map((s) => (
             <li key={s.id} className={`card flex flex-col gap-3 p-4 ${s.active ? '' : 'bg-paper/70'}`}>
               <div className="flex items-start gap-3">

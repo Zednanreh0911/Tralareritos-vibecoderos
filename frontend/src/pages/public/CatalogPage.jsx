@@ -152,7 +152,7 @@ export default function CatalogPage() {
             {catalog.products.length === 0 ? (
               <p className="card mt-5 px-4 py-10 text-center text-muted">Este stand aún no tiene productos.</p>
             ) : (
-              <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+              <ul className="stagger mt-5 grid gap-3 sm:grid-cols-2">
                 {products.map((p) => (
                   <li key={p.id} className={`card flex flex-col gap-2 p-4 ${p.in_stock ? '' : 'bg-paper/70'}`}>
                     <div className="flex items-start justify-between gap-2">

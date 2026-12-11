@@ -38,7 +38,7 @@ export default function Modal({ open, onClose, title, children, size = 'md', dis
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-navy-950/70 p-0 sm:items-center sm:p-4"
+      className="modal-backdrop fixed inset-0 z-50 flex items-end justify-center bg-navy-950/70 p-0 sm:items-center sm:p-4"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && dismissable) onClose?.();
       }}
@@ -49,7 +49,7 @@ export default function Modal({ open, onClose, title, children, size = 'md', dis
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className={`card flex max-h-[95dvh] w-full ${width} flex-col rounded-b-none outline-none sm:rounded-b-brand-md`}
+        className={`card modal-panel flex max-h-[95dvh] w-full ${width} flex-col rounded-b-none outline-none sm:rounded-b-brand-md`}
       >
         <div className="flex items-center justify-between gap-4 border-b-2 border-ink px-5 py-4">
           <h2 className="text-xl">{title}</h2>

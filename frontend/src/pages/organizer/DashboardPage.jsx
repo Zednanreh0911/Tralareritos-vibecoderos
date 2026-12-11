@@ -59,7 +59,7 @@ export default function DashboardPage() {
         </div>
       ) : (
         <div className={loading ? 'opacity-60 transition-opacity' : 'transition-opacity'} aria-busy={loading}>
-          <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="stagger mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Stat label="Ventas" value={report.sales_count} />
             <Stat label="Total en dólares" value={fmtUsd(report.total_usd_cents)} />
             <Stat label="Total en bolívares" value={fmtBs(report.total_bs_cents)} small />
