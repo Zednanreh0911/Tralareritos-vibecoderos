@@ -4,9 +4,9 @@ import { RateProvider } from './context/RateContext.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import RateConfigPage from './pages/organizer/RateConfigPage.jsx';
-import {
-  DashboardPage, InventoryPage, PosPage, StandReportPage, StandsPage,
-} from './pages/placeholders.jsx';
+import PosPage from './pages/entrepreneur/PosPage.jsx';
+import InventoryPage from './pages/entrepreneur/InventoryPage.jsx';
+import { DashboardPage, StandReportPage, StandsPage } from './pages/placeholders.jsx';
 
 function HomeRedirect() {
   const { user } = useAuth();

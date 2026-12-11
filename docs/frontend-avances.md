@@ -46,7 +46,7 @@ Nota: el frontend manda `rate_applied` como **string** (`"939.3233"`). El backen
 | :--- | :--- |
 | **1.** Setup Vite + Tailwind, login, navbar, mocks | ✅ Hecho |
 | Extra: marca oficial de Industrial Week | ✅ Hecho |
-| **2.** Inventario + POS + `PaymentModal` (cobro + vuelto mixto) | ⏳ Siguiente |
+| **2.** Inventario + POS + `PaymentModal` (cobro + vuelto mixto) | ✅ Hecho (con el simulador; falta probar con el backend real) |
 | **3.** Reporte del stand + dashboard del organizador | ⏳ Pendiente |
 | **4.** Página QR `/stand/:slug` + alerta de pago móvil repetido | ⏳ Pendiente |
 | **5.** PWA + Dexie + `syncEngine` + UI de conflictos | ⏳ Pendiente |
@@ -69,6 +69,26 @@ Nota: el frontend manda `rate_applied` como **string** (`"939.3233"`). El backen
 - [x] Pantalla **Tasa del día**: acepta coma o punto, vista previa de $1/$5/$10/$20 en Bs.
 - [ ] Resumen general, gestión de stands, modal de tasa manual (`/rate/status`).
 
+### F3. Inventario (`/inventory`)
+- [x] Resumen: productos activos, unidades, por agotarse (1–5), agotados.
+- [x] Búsqueda, filtro por stock y lista de retirados (soft delete) con "Reactivar".
+- [x] Badge de stock: verde > 5, amarillo 1–5, rojo agotado.
+- [x] Modal crear/editar: precio en $ con vista previa en Bs, stock con +/− y "Reponer +5/+10/+20".
+- [x] Usa `GET/POST/PATCH/DELETE /api/products` del contrato §5.5.
+
+### F4. Caja (`/pos`)
+- [x] Grid de productos con precio en $ y Bs y stock restante; no deja agregar más que el stock.
+- [x] Carrito con +/−, total en $ y Bs; barra inferior fija en móvil.
+- [x] Aviso si no hay tasa descargada (bloquea el cobro) o si la tasa no es de hoy (`is_today: false`).
+- [x] `PaymentModal`: congela la tasa y genera el `client_sale_id` una sola vez al abrir.
+  - Pagos combinados en Divisas ($), Efectivo (Bs) y Pago Móvil (referencia obligatoria, banco opcional).
+  - Cada botón de método agrega una línea con el monto exacto que falta (editable).
+  - Vuelto mixto: "Vuelto en $", "Completar restante en Bs", "Restante por Pago Móvil".
+  - "Confirmar venta" solo con el cuadre de `checkPayments` (misma tolerancia que el backend).
+  - Errores: `DUPLICATE_PAGO_MOVIL` marca la referencia; `STOCK_INSUFICIENTE` / `PRICE_CHANGED` recargan productos; sin conexión permite reintentar sin duplicar.
+- [x] Toda venta pasa por `src/services/sales.js` (`saveSale`), donde se conectará el modo offline (F8).
+- [x] Probado de punta a punta en Chrome (18 verificaciones): carrito, $10 con vuelto $1,50, pago mixto Bs + Pago Móvil, referencia repetida bloqueada, último producto agotado, inventario.
+
 ### Servidor simulado (`src/api/mock/`)
 - [x] Imita al backend según el contrato v2 para trabajar sin él: login, tasa, stands, productos, **ventas completas** (idempotencia, `PRICE_CHANGED`, cuadre con `checkPayments`, pago móvil repetido, stock), historial, reportes, catálogo público.
 - [x] Mismos datos que `backend/src/db/seed.js`. Se guarda en `localStorage` (`iw.mockdb.v2`).
@@ -78,6 +98,13 @@ Nota: el frontend manda `rate_applied` como **string** (`"939.3233"`). El backen
 - [x] Logo horizontal, mascota y favicons oficiales en `frontend/public/` (copiados de `/logo`, que no se sube a GitHub).
 - [x] Paleta marino + naranja casco, Archivo Black + Inter (fuentes locales, funcionan offline), cuadrícula de plano, botones con contorno y sombra sólida.
 - [x] Decisión: barra y paneles en marino, área de trabajo en claro para leer bien la caja con luz de día.
+
+---
+
+## Por acordar con el backend
+
+- **Tolerancia del cuadre con tasas altas.** `TOLERANCE_BS_CENTS = 100` (Bs 1,00) se pensó con tasa ~52. Con la tasa real (~939 Bs/$) un centavo de dólar vale Bs 9,39, así que un pago en $ redondeado al centavo puede quedar hasta ~Bs 4,70 por encima o por debajo y no cuadra: la caja obliga a completar esos bolívares con otra línea. El frontend ya redondea lo mejor posible (ej. vuelto de $2,00 y no $1,99), pero para pagos mixtos conviene que la tolerancia sea **medio centavo de dólar en Bs**: `max(100, ceil(usdToBs(1, rateE4) / 2))`. Es un cambio a `money.js` y debe hacerse en los dos lados a la vez.
+- Crear la cuenta del emprendedor desde `POST /api/stands` (ver contrato §5.4).
 
 ---
 
@@ -96,9 +123,10 @@ Usuarios (clave `feria123`): `organizador@feria.com`, `arepas@feria.com`, `artes
 
 ## Siguientes pasos
 
-1. **F3 Inventario** (`/inventory`): lista con badge de stock, crear/editar producto con vista previa en Bs.
-2. **F4 Caja** (`/pos`): grid de productos, carrito, `PaymentModal` con pagos combinados, pago móvil con referencia, vuelto mixto y botones "Completar restante en Bs / $".
-3. **F2** resto del organizador y modal de tasa manual.
+1. **F5** Reporte del día del stand (`/reports`).
+2. **F2** Resto del organizador: resumen general, stands y modal de tasa manual (`/rate/status`).
+3. **F6–F7** Catálogo QR público y alerta de pago móvil repetido al escribir la referencia.
+4. **F8** Modo offline (PWA + IndexedDB + sincronización).
 
 ---
 

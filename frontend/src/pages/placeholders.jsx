@@ -2,12 +2,6 @@
 // Cada una se reemplaza por su archivo real cuando toque.
 import ComingSoon from '../components/ComingSoon.jsx';
 
-export const PosPage = () => (
-  <ComingSoon title="Caja" subtitle="Vende y cobra en $ y Bs." step="F4" />
-);
-export const InventoryPage = () => (
-  <ComingSoon title="Inventario" subtitle="Productos y stock de tu stand." step="F3" />
-);
 export const StandReportPage = () => (
   <ComingSoon title="Mi reporte del día" subtitle="Lo vendido y lo que hay en caja." step="F5" />
 );
