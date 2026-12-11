@@ -1,15 +1,15 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback } from 'react';
 import { LoaderCircle, Receipt, RefreshCw, TriangleAlert } from 'lucide-react';
 import PageHeader from '../../components/PageHeader.jsx';
 import Notice from '../../components/Notice.jsx';
 import { NetworkError } from '../../api/client.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { getStandDayReport } from '../../services/reports.js';
-import { fmtRate, fmtTime, todayCaracas } from '../../utils/format.js';
+import { useDayReport } from '../../hooks/useDayReport.js';
+import { fmtCents, fmtLongDate, fmtRate, fmtTime } from '../../utils/format.js';
 import { fmtBs, fmtUsd } from '../../utils/money.js';
-import { METHODS, METHOD_ORDER } from '../../utils/paymentMethods.js';
-
-const fmtCents = (cents, currency) => (currency === 'USD' ? fmtUsd(cents) : fmtBs(cents));
+import { METHODS } from '../../utils/paymentMethods.js';
+import { CashClosing, DatePickerControls, Stat } from '../../components/report/ReportParts.jsx';
 
 const STATUS_LABEL = {
   CONFLICT_STOCK: 'Conflicto de stock',
@@ -17,42 +17,13 @@ const STATUS_LABEL = {
   REJECTED: 'Rechazada',
 };
 
-function fmtLongDate(date) {
-  // Mediodía para que la zona horaria del equipo no cambie el día
-  return new Date(`${date}T12:00:00`).toLocaleDateString('es-VE', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
-}
-
 export default function StandReportPage() {
   const { user } = useAuth();
-  const today = todayCaracas();
-  const [date, setDate] = useState(today);
-  const [data, setData] = useState(null); // { report, sales }
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const lastRequest = useRef(0);
-
-  const load = useCallback(async () => {
-    const id = ++lastRequest.current;
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await getStandDayReport({ date, stand: { id: user.stand_id, name: user.stand_name } });
-      if (id === lastRequest.current) setData(result);
-    } catch (err) {
-      if (id === lastRequest.current) setError(err);
-    } finally {
-      if (id === lastRequest.current) setLoading(false);
-    }
-  }, [date, user.stand_id, user.stand_name]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
+  const fetcher = useCallback(
+    (date) => getStandDayReport({ date, stand: { id: user.stand_id, name: user.stand_name } }),
+    [user.stand_id, user.stand_name],
+  );
+  const { today, date, setDate, data, loading, error, load } = useDayReport(fetcher);
 
   const report = data?.report;
   const sales = data?.sales ?? [];
@@ -60,20 +31,7 @@ export default function StandReportPage() {
   return (
     <>
       <PageHeader title="Mi reporte del día" subtitle={`${user.stand_name} · ${fmtLongDate(date)}`}>
-        <label className="flex items-center gap-2 text-sm font-semibold">
-          <span className="sr-only sm:not-sr-only">Fecha</span>
-          <input
-            type="date"
-            className="input w-auto py-2"
-            value={date}
-            max={today}
-            onChange={(e) => e.target.value && setDate(e.target.value)}
-          />
-        </label>
-        <button type="button" className="btn btn-ghost" onClick={load} disabled={loading} aria-label="Actualizar">
-          <RefreshCw size={18} className={loading ? 'animate-spin' : ''} />
-          <span className="hidden sm:inline">Actualizar</span>
-        </button>
+        <DatePickerControls date={date} max={today} onDate={setDate} onReload={load} loading={loading} />
       </PageHeader>
 
       {error ? (
@@ -112,15 +70,7 @@ export default function StandReportPage() {
             </Notice>
           )}
 
-          <section className="mb-6" aria-labelledby="cierre-caja">
-            <h2 id="cierre-caja" className="mb-1 text-xl">Cierre de caja</h2>
-            <p className="mb-3 text-sm text-muted">Lo que debería haber de cada tipo: lo recibido menos el vuelto entregado.</p>
-            <div className="grid gap-3 md:grid-cols-3">
-              {METHOD_ORDER.map((m) => (
-                <MethodCard key={m} method={m} totals={report.by_method[m]} />
-              ))}
-            </div>
-          </section>
+          <CashClosing byMethod={report.by_method} />
 
           <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
             <section aria-labelledby="ventas-dia">
@@ -166,38 +116,6 @@ export default function StandReportPage() {
         </div>
       )}
     </>
-  );
-}
-
-function Stat({ label, value, tone, small }) {
-  const color = tone === 'warn' ? 'text-warn' : 'text-ink';
-  return (
-    <div className="card px-4 py-3">
-      <p className="text-xs font-semibold text-muted">{label}</p>
-      <p className={`font-display tabular-nums ${small ? 'whitespace-nowrap text-lg sm:text-2xl' : 'text-3xl'} ${color}`}>{value}</p>
-    </div>
-  );
-}
-
-function MethodCard({ method, totals }) {
-  const { label, icon: Icon, cls } = METHODS[method];
-  const { currency, in_cents, change_cents, net_cents } = totals;
-  return (
-    <div className="card px-4 py-3">
-      <p className="flex items-center gap-2 text-sm font-bold">
-        <span className={`grid size-7 place-items-center rounded-brand-sm ${cls}`}>
-          <Icon size={16} aria-hidden="true" />
-        </span>
-        {label}
-      </p>
-      <p className="mt-2 font-display text-2xl tabular-nums">{fmtCents(net_cents, currency)}</p>
-      <dl className="mt-1 grid grid-cols-2 gap-x-2 text-sm text-muted tabular-nums">
-        <dt>Recibido</dt>
-        <dd className="text-right">{fmtCents(in_cents, currency)}</dd>
-        <dt>Vuelto</dt>
-        <dd className="text-right">{change_cents ? `−${fmtCents(change_cents, currency)}` : fmtCents(0, currency)}</dd>
-      </dl>
-    </div>
   );
 }
 

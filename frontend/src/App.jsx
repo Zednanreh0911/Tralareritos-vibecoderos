@@ -7,7 +7,9 @@ import RateConfigPage from './pages/organizer/RateConfigPage.jsx';
 import PosPage from './pages/entrepreneur/PosPage.jsx';
 import InventoryPage from './pages/entrepreneur/InventoryPage.jsx';
 import StandReportPage from './pages/entrepreneur/StandReportPage.jsx';
-import { DashboardPage, StandsPage } from './pages/placeholders.jsx';
+import DashboardPage from './pages/organizer/DashboardPage.jsx';
+import StandsPage from './pages/organizer/StandsPage.jsx';
+import RateStatusGate from './components/rate/RateStatusGate.jsx';
 
 function HomeRedirect() {
   const { user } = useAuth();
@@ -29,9 +31,11 @@ export default function App() {
             </Route>
 
             <Route element={<ProtectedRoute role="organizador" />}>
-              <Route path="/organizer" element={<DashboardPage />} />
-              <Route path="/organizer/rate" element={<RateConfigPage />} />
-              <Route path="/organizer/stands" element={<StandsPage />} />
+              <Route element={<RateStatusGate />}>
+                <Route path="/organizer" element={<DashboardPage />} />
+                <Route path="/organizer/rate" element={<RateConfigPage />} />
+                <Route path="/organizer/stands" element={<StandsPage />} />
+              </Route>
             </Route>
 
             <Route path="*" element={<HomeRedirect />} />

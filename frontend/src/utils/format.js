@@ -1,4 +1,4 @@
-import { parseRate } from './money.js';
+import { fmtBs, fmtUsd, parseRate } from './money.js';
 
 // "52.5000" -> "52,50" (para mostrar; hasta 4 decimales si los tiene)
 export function fmtRate(rate) {
@@ -43,3 +43,17 @@ export function centsToInput(cents) {
 export function todayCaracas() {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Caracas' }).format(new Date());
 }
+
+// "2026-12-11" -> "viernes, 11 de diciembre de 2026"
+export function fmtLongDate(date) {
+  // Mediodía para que la zona horaria del equipo no cambie el día
+  return new Date(`${date}T12:00:00`).toLocaleDateString('es-VE', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+}
+
+// Monto en la moneda de un método de pago
+export const fmtCents = (cents, currency) => (currency === 'USD' ? fmtUsd(cents) : fmtBs(cents));

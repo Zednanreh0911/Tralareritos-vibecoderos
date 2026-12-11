@@ -288,6 +288,42 @@ export async function handleMock(method, fullPath, body, token) {
     return ok(rateResponse(db), 201);
   }
 
+  if (route === 'GET /settings/rate/status') {
+    if ((denied = requireRole('organizador'))) return denied;
+    // El simulador no tiene DolarApi: "hay tasa de hoy" si la última se cargó hoy
+    const r = currentRate(db);
+    const today = caracasDate(new Date().toISOString());
+    const hasToday = caracasDate(r.created_at) === today;
+    return ok({
+      date: today,
+      has_rate_today: hasToday,
+      requires_manual_rate: !hasToday,
+      rate: hasToday ? rateResponse(db) : null,
+      last_known_rate: hasToday ? null : rateResponse(db),
+      provider: { name: 'DolarApi (BCV)', available: false, last_attempt_at: new Date().toISOString(), last_success_at: null, error: 'simulador sin internet', bcv_rate: null },
+      message: hasToday ? null : 'No se pudo obtener la tasa del BCV automáticamente (sin conexión con el proveedor de tasas). Ingresa manualmente la tasa del día para poder cobrar.',
+    });
+  }
+
+  if (route === 'GET /settings/rate/suggested') {
+    if ((denied = requireRole('organizador'))) return denied;
+    return fail(502, 'RATE_PROVIDER_UNAVAILABLE', 'No se pudo consultar la tasa externa; ingrésala manualmente');
+  }
+
+  if ((m = path.match(/^\/stands\/([^/]+)$/)) && method === 'PATCH') {
+    if ((denied = requireRole('organizador'))) return denied;
+    const stand = db.stands.find((s) => s.id === m[1]);
+    if (!stand) return fail(404, 'NOT_FOUND', 'Stand no encontrado');
+    if (body?.name !== undefined) {
+      if (!body.name?.trim() || body.name.trim().length < 2) return fail(400, 'VALIDATION_ERROR', 'Nombre inválido');
+      stand.name = body.name.trim();
+    }
+    if ('description' in (body ?? {})) stand.description = body.description?.trim() || null;
+    if (typeof body?.active === 'boolean') stand.active = body.active;
+    save(db);
+    return ok({ stand: standResponse(db, stand) });
+  }
+
   if (route === 'GET /stands') {
     if ((denied = requireRole('organizador'))) return denied;
     const stands = [...db.stands].sort((a, b) => a.name.localeCompare(b.name));
