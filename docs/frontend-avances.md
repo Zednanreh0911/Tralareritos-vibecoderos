@@ -1,7 +1,7 @@
 # Avances del Frontend — Feria de la IW
 
 > Registro de lo que se ha desarrollado en `frontend/`, lo pendiente y las decisiones tomadas.
-> Última actualización: 11/12/2026 (F8 vender sin internet; probado con el sync y el catálogo público del backend `393fcce`).
+> Última actualización: 11/12/2026 — todo el reto en `main`; túnel para pruebas en teléfono; barra responsiva.
 >
 > Documentos relacionados:
 > - `docs/contrato-api.md` — contrato frontend/backend (**v2**; manda sobre todo lo demás).
@@ -13,22 +13,37 @@
 
 ## ▶️ Retomar aquí (estado al cerrar la sesión del 11/12/2026)
 
-**Rama de trabajo del frontend:** `feat/fe-pos`. El backend trabaja en `backend`.
-**`main`** tiene frontend F2–F6 + backend hasta `393fcce`. **F8 (sin internet) está en `feat/fe-pos`**, ya fusionada con ese `main` y con todas las pruebas en verde; falta llevarla a `main`.
+**Todo el reto está hecho y en `main`** (`088be8c`, igual a `feat/fe-pos`). No hay cambios sin subir. Todos los servidores y el túnel quedaron apagados; la base `feria_iw` quedó con los datos iniciales.
 
-**Lo último que se hizo:**
-- **F8 Vender sin internet (giro de las 12:30)** terminado y probado contra el backend real (`/sync/bootstrap` + `/sync/sales` de `393fcce`): e2e offline 18/18 (backend) y 19/19 (simulador). Detalle en la sección F8.
-- **Revisión del backend `393fcce`:** sync offline y catálogo público coinciden con el contrato y con el front **sin cambios**. El catálogo QR ya se probó contra el backend real (11/11). Backend 167/167.
-- **Fusión con el backend `7990037`:** el Pago Móvil ahora exige banco → la caja usa un desplegable de bancos nacionales (copia local en `utils/banks.js`, se actualiza con `GET /api/payments/banks`). Stands: el backend ya crea la cuenta del emprendedor, y el organizador puede **agregar emprendedor** a un stand sin cuenta (`POST /stands/:id/entrepreneurs`). Pruebas: backend 158/158; e2e caja 19/19, reporte 13/13, organizador 22/22, catálogo 11/11.
-- ⚠️ Un backend que ya estaba corriendo antes de la fusión **hay que reiniciarlo** (`npm start`) para que tenga los bancos y los emprendedores.
-- **F2 Organizador** terminado: resumen de la feria (`/organizer`) con plan B hasta que exista `/reports/general`, stands (crear con cuenta del emprendedor, editar, activar/desactivar, QR) y aviso "Falta la tasa de hoy". Solo se ofrece la **tasa BCV** (decisión del equipo: no se muestra la paralela). Probado con backend real (20/20).
-- **F6 Catálogo por QR** (`/stand/:slug`, público): precios en $ y en Bs con la tasa BCV del día, se refresca cada minuto, marca agotados y "quedan N", guarda la última copia para verse sin conexión. QR en Inventario ("QR del catálogo") y en cada stand del organizador, con cartel imprimible. **Probado solo con el simulador** (11/11): el backend aún no tiene `GET /api/public/stands/:slug/catalog`.
-- **F5 Reporte del día del stand** (`/reports`) terminado y probado contra el backend real (13/13). Como el backend aún no tiene `GET /api/reports/stand`, el front calcula el resumen con las ventas del día (plan B automático ante el 404); cuando el endpoint exista se usa solo, sin cambios.
-- F3 Inventario y F4 Caja terminados y **probados contra el backend real con PostgreSQL** (18/18 verificaciones OK, sin errores de consola).
-- El backend ya tiene `money.js` idéntico al del front, CRUD de productos y `POST/GET /api/sales`: **coinciden con el front sin cambios**.
-- Se separaron las bases: `feria_iw` (app/demo, en `backend/.env`) y `feria_iw_test` (pruebas, en `backend/.env.test`, se borra en cada `npm test`).
+**Para empezar algo nuevo:**
+1. `git checkout feat/fe-pos && git pull origin main` (y `git fetch` para ver si el backend subió algo en `backend`/`main`; leer `docs/backend-avances.md`).
+2. `cd frontend && npm install` (librerías nuevas: `dexie`, `vite-plugin-pwa`).
+3. Levantar: `cd backend && npm start` (puerto 4000) y `cd frontend && npm run dev` (5173). `frontend/.env.local` ya apunta al backend real.
 
-**Siguiente tarea:** F7 aviso de Pago Móvil repetido al escribir la referencia (hoy se bloquea al confirmar, en línea y sin conexión). Para la demo del giro: `npm run build && npm run preview` (el service worker solo existe en el build).
+**Estado de los requisitos:** roles, inventario, cobro Bs/$ con tasa BCV y vuelto mixto, efectivo/Pago Móvil (con banco)/divisas, reporte por stand y general, catálogo QR, Pago Móvil repetido y el giro "Se fue el internet": ✅ todo, probado contra el backend real. Responsivo medido a 360 y 390 px.
+
+**Últimas pruebas en verde:** backend 167/167; e2e caja 19/19, reporte 13/13, organizador 19/19, catálogo 11/11 (backend real), sin internet 18/18 (backend real, también por el túnel) y 19/19 (simulador).
+
+**Lo último que se hizo (sesión del 11/12):**
+- **F8 Vender sin internet** (ver sección F8) con el `/sync/*` del backend `393fcce`.
+- **Catálogo QR**: solo dice "Este stand no existe" con `STAND_NOT_FOUND`; otro 404 (backend viejo sin la ruta) muestra el error real y "Reintentar". ⚠️ Si el catálogo o la sincronización dan "Ruta no encontrada", el backend está corriendo con código viejo: reiniciarlo.
+- **Barra superior en teléfonos**: ya no corre la página de lado (logo/márgenes/tasa compactos bajo 640 px; un solo contador de conexión en teléfono).
+- **Túnel para probar desde internet** (ver "Túnel" abajo).
+
+**Pendiente opcional (nada obligatorio):**
+- F7: aviso de Pago Móvil repetido *mientras se escribe* la referencia (hoy se bloquea al confirmar). Necesita `GET /api/payments/check-reference` del backend, o usar las refs locales de `/sync/bootstrap`.
+- Backend: `GET /api/reports/stand` y `/reports/general` (el front ya calcula sin ellos); guardar los pagos de las ventas `CONFLICT_*` en `/sync/sales`.
+
+**Antes de una demo:** `npm run seed` en `backend/`; para el giro usar el build (el service worker no existe en `npm run dev`).
+
+### Túnel (probar desde un teléfono por internet)
+
+```bash
+cd backend && npm start                         # puerto 4000
+cd frontend && npm run tunel:build && npm run tunel:preview   # build con /api relativo, puerto 4173
+"C:/Program Files (x86)/cloudflared/cloudflared.exe" tunnel --url http://localhost:4173
+```
+El túnel (Cloudflare, sin cuenta) da un enlace `https://….trycloudflare.com` que **cambia cada vez**. Solo se expone el front; Vite reenvía `/api` al backend local (`vite.config.js`, `.env.tunel`) → un solo dominio, sin CORS y sin abrir el puerto 4000. El HTTPS hace que funcione el modo sin internet en el teléfono. Tras un build nuevo, en el teléfono puede hacer falta recargar dos veces (service worker).
 
 **QR desde teléfonos:** con `localhost` el QR no abre en un teléfono. Levantar el front con `npm run dev:red` (expone la IP de la red) y abrir la app con esa IP, o poner `VITE_PUBLIC_URL=http://<ip>:5173` en `frontend/.env.local`. El backend también debe aceptar esa IP en CORS.
 
@@ -222,8 +237,8 @@ Usuarios (clave `feria123`): `organizador@feria.com`, `arepas@feria.com`, `artes
 
 ## Siguientes pasos
 
-1. Llevar F8 a `main`.
-2. **F7** Alerta de pago móvil repetido al escribir la referencia (`/payments/check-reference`).
+1. **F7** (opcional) Alerta de pago móvil repetido al escribir la referencia (`/payments/check-reference`).
+2. Lo nuevo que pida el usuario en la próxima sesión.
 
 ---
 
@@ -240,3 +255,4 @@ Usuarios (clave `feria123`): `organizador@feria.com`, `arepas@feria.com`, `artes
 | 11/12/2026 | — | F5 Reporte del día del stand, con plan B hasta que exista `/reports/stand` |
 | 11/12/2026 | — | F2 panel del organizador (solo tasa BCV) y F6 catálogo por QR |
 | 11/12/2026 | `546505d` | F8 vender sin internet (Dexie + sync + PWA); probado con el sync del backend `393fcce` |
+| 11/12/2026 | `088be8c` | Todo a `main`: F8, arreglo del catálogo QR, túnel, barra responsiva |
