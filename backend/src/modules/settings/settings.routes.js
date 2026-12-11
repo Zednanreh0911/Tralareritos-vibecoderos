@@ -6,25 +6,25 @@ import { requireRole } from '../../middlewares/role.js';
 import { AppError } from '../../utils/AppError.js';
 import { parse } from '../../utils/validate.js';
 import { getSuggestedRates } from './rateProviders.js';
+import { getCurrentRate, getRateStatus } from './dailyRate.js';
+
+// Se re-exporta para otros módulos (ventas, catálogo QR).
+export { getCurrentRate };
 
 const router = Router();
-
-/** Tasa vigente = último registro de exchange_rates. Reutilizable por otros módulos. */
-export async function getCurrentRate(db = { query }) {
-  const { rows: [rate] } = await db.query(
-    `SELECT r.rate_bs_per_usd, r.created_at AS updated_at, u.name AS updated_by
-     FROM exchange_rates r LEFT JOIN users u ON u.id = r.updated_by
-     ORDER BY r.created_at DESC, r.id DESC LIMIT 1`,
-  );
-  if (!rate) return null;
-  return { ...rate, rate_bs_per_usd: Number(rate.rate_bs_per_usd) };
-}
 
 // GET /api/settings/rate (público: lo usa también el catálogo QR)
 router.get('/rate', async (_req, res) => {
   const rate = await getCurrentRate();
   if (!rate) throw AppError.notFound('Aún no se ha configurado la tasa del día');
   res.json(rate);
+});
+
+// GET /api/settings/rate/status (organizador) — se consulta al entrar al panel.
+// Si no hay tasa de hoy y DolarApi no responde → requires_manual_rate: true + message.
+// ?retry=true fuerza un nuevo intento a DolarApi.
+router.get('/rate/status', requireAuth, requireRole('organizador'), async (req, res) => {
+  res.json(await getRateStatus({ force: req.query.retry === 'true' }));
 });
 
 // GET /api/settings/rate/suggested (organizador) → tasas BCV/paralelo de DolarApi
@@ -61,8 +61,8 @@ router.put('/rate', requireAuth, requireRole('organizador'), async (req, res) =>
     value = found.rate_bs_per_usd;
   }
   await query(
-    'INSERT INTO exchange_rates (rate_bs_per_usd, updated_by) VALUES ($1, $2)',
-    [value.toFixed(4), req.user.id],
+    'INSERT INTO exchange_rates (rate_bs_per_usd, updated_by, source) VALUES ($1, $2, $3)',
+    [value.toFixed(4), req.user.id, body.source ?? 'MANUAL'],
   );
   res.status(201).json(await getCurrentRate());
 });
