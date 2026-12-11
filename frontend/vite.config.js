@@ -3,7 +3,16 @@ import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vite'
 
+// Túnel para probar desde internet (npm run tunel): el túnel solo expone el front y Vite
+// reenvía /api al backend local → un solo dominio, sin CORS y sin exponer el puerto 4000.
+const tunnel = {
+  allowedHosts: ['.trycloudflare.com'],
+  proxy: { '/api': { target: process.env.API_TARGET ?? 'http://localhost:4000', changeOrigin: true } },
+}
+
 export default defineConfig({
+  server: tunnel,
+  preview: tunnel,
   plugins: [
     react(),
     tailwindcss(),
