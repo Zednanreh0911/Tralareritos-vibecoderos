@@ -48,7 +48,8 @@ npm run test:coverage  # con reporte de cobertura
 | GET | `/api/health` | público | |
 | POST | `/api/auth/login` | público | body `{ email, password }` → `{ token, user }` |
 | GET | `/api/auth/me` | autenticado | → `{ user }` |
-| GET | `/api/settings/rate` | público | → `{ rate_bs_per_usd, updated_at, updated_by }` |
+| GET | `/api/settings/rate` | público | → `{ rate_bs_per_usd, source, updated_at, updated_by, rate_date, is_today }` |
+| GET | `/api/settings/rate/status` | organizador | ¿hay tasa de hoy? Si no y no hay internet → `requires_manual_rate: true` + `message`. `?retry=true` reintenta DolarApi |
 | GET | `/api/settings/rate/suggested` | organizador | tasas BCV / paralelo de DolarApi → `{ rates: [{ source, label, rate_bs_per_usd, updated_at }] }` |
 | PUT | `/api/settings/rate` | organizador | body `{ rate_bs_per_usd }` (manual) **o** `{ source: "BCV" \| "PARALELO" }` |
 | GET | `/api/stands` | organizador | → `{ stands: [{ ..., owners: [] }] }` |
@@ -57,5 +58,6 @@ npm run test:coverage  # con reporte de cobertura
 
 `user` = `{ id, name, email, role, stand_id, stand_name, stand_slug }`.
 
-La tasa externa (DolarApi) es solo una **sugerencia**: si no hay internet responde
-`502 RATE_PROVIDER_UNAVAILABLE` y el organizador la ingresa a mano.
+Al arrancar, el servidor intenta traer la tasa BCV de DolarApi y reintenta cada
+`RATE_RETRY_MS` hasta tener la tasa de hoy. Nunca pisa una tasa ingresada a mano. Si no
+hay internet, el organizador la ingresa manualmente. Ver `../docs/plan-respaldo-tasas.md`.
