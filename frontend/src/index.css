@@ -1,0 +1,124 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/bricolage-grotesque";
+
+/*
+  Sistema visual "Industrial Week"
+  Industrial (amarillo de seguridad, tinta negra, franjas de precaución)
+  + feria (stickers, tickets, colores de puesto).
+  Fuentes locales (@fontsource) para que funcionen sin internet.
+*/
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Inter Variable", ui-sans-serif, sans-serif;
+
+  --color-paper: #f7f2e8;
+  --color-paper-2: #efe6d5;
+  --color-ink: #17140f;
+  --color-ink-soft: #5b5449;
+  --color-ink-mute: #8a8276;
+
+  --color-hazard: #ffc72c;
+  --color-hazard-deep: #f2a900;
+  --color-coral: #ff5a36;
+  --color-mint: #2bc48a;
+  --color-grape: #7b61ff;
+  --color-bubble: #ff7ab6;
+  --color-sky: #3bb8f0;
+
+  --color-ok: #138a4b;
+  --color-ok-bg: #dcf5e6;
+  --color-warn: #a86300;
+  --color-warn-bg: #fff1cc;
+  --color-danger: #d93636;
+  --color-danger-bg: #fde2e2;
+
+  --shadow-hard: 4px 4px 0 0 #17140f;
+  --shadow-hard-sm: 2px 2px 0 0 #17140f;
+  --shadow-hard-lg: 6px 6px 0 0 #17140f;
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+    background-image: radial-gradient(rgb(23 20 15 / 0.09) 1px, transparent 1px);
+    background-size: 22px 22px;
+    min-height: 100dvh;
+  }
+  h1, h2, h3 {
+    @apply font-display tracking-tight;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-grape);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .card {
+    @apply bg-white border-2 border-ink rounded-2xl shadow-hard;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border-2 border-ink px-4 py-2.5
+      font-semibold shadow-hard-sm transition-[transform,box-shadow,background-color] duration-100
+      select-none cursor-pointer;
+  }
+  .btn:hover:not(:disabled) {
+    @apply -translate-x-px -translate-y-px shadow-hard;
+  }
+  .btn:active:not(:disabled) {
+    @apply translate-x-0.5 translate-y-0.5 shadow-none;
+  }
+  .btn:disabled {
+    @apply opacity-50 cursor-not-allowed;
+  }
+  .btn-primary {
+    @apply bg-ink text-hazard;
+  }
+  .btn-hazard {
+    @apply bg-hazard text-ink;
+  }
+  .btn-ghost {
+    @apply bg-white text-ink;
+  }
+  .btn-danger {
+    @apply bg-danger text-white;
+  }
+
+  .input {
+    @apply w-full rounded-xl border-2 border-ink bg-white px-3.5 py-2.5 text-ink
+      placeholder:text-ink-mute outline-none transition-shadow;
+  }
+  .input:focus {
+    @apply shadow-hard-sm;
+    outline: none;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-semibold text-ink;
+  }
+
+  /* Etiqueta tipo sticker */
+  .sticker {
+    @apply inline-flex items-center gap-1.5 rounded-full border-2 border-ink px-3 py-1
+      text-sm font-bold shadow-hard-sm whitespace-nowrap;
+  }
+
+  .hazard-stripes {
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--color-hazard) 0 12px,
+      var(--color-ink) 12px 24px
+    );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}

@@ -1,0 +1,42 @@
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider, homePathFor, useAuth } from './context/AuthContext.jsx';
+import { RateProvider } from './context/RateContext.jsx';
+import ProtectedRoute from './components/ProtectedRoute.jsx';
+import LoginPage from './pages/LoginPage.jsx';
+import RateConfigPage from './pages/organizer/RateConfigPage.jsx';
+import {
+  DashboardPage, InventoryPage, PosPage, StandReportPage, StandsPage,
+} from './pages/placeholders.jsx';
+
+function HomeRedirect() {
+  const { user } = useAuth();
+  return <Navigate to={user ? homePathFor(user) : '/login'} replace />;
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <RateProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+
+            <Route element={<ProtectedRoute role="emprendedor" />}>
+              <Route path="/pos" element={<PosPage />} />
+              <Route path="/inventory" element={<InventoryPage />} />
+              <Route path="/reports" element={<StandReportPage />} />
+            </Route>
+
+            <Route element={<ProtectedRoute role="organizador" />}>
+              <Route path="/organizer" element={<DashboardPage />} />
+              <Route path="/organizer/rate" element={<RateConfigPage />} />
+              <Route path="/organizer/stands" element={<StandsPage />} />
+            </Route>
+
+            <Route path="*" element={<HomeRedirect />} />
+          </Routes>
+        </BrowserRouter>
+      </RateProvider>
+    </AuthProvider>
+  );
+}
