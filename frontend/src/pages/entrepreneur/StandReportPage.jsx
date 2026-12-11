@@ -1,11 +1,13 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import { LoaderCircle, Receipt, RefreshCw, TriangleAlert } from 'lucide-react';
 import PageHeader from '../../components/PageHeader.jsx';
 import Notice from '../../components/Notice.jsx';
 import { NetworkError } from '../../api/client.js';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { useNetwork } from '../../context/NetworkContext.jsx';
 import { getStandDayReport } from '../../services/reports.js';
 import { useDayReport } from '../../hooks/useDayReport.js';
+import { onOutboxChange } from '../../offline/outbox.js';
 import { fmtCents, fmtLongDate, fmtRate, fmtTime } from '../../utils/format.js';
 import { fmtBs, fmtUsd } from '../../utils/money.js';
 import { METHODS } from '../../utils/paymentMethods.js';
@@ -19,11 +21,14 @@ const STATUS_LABEL = {
 
 export default function StandReportPage() {
   const { user } = useAuth();
+  const { pending, openPanel } = useNetwork();
   const fetcher = useCallback(
     (date) => getStandDayReport({ date, stand: { id: user.stand_id, name: user.stand_name } }),
     [user.stand_id, user.stand_name],
   );
   const { today, date, setDate, data, loading, error, load } = useDayReport(fetcher);
+  // Al sincronizar ventas hechas sin conexión, el reporte se actualiza solo
+  useEffect(() => onOutboxChange(load), [load]);
 
   const report = data?.report;
   const sales = data?.sales ?? [];
@@ -33,6 +38,21 @@ export default function StandReportPage() {
       <PageHeader title="Mi reporte del día" subtitle={`${user.stand_name} · ${fmtLongDate(date)}`}>
         <DatePickerControls date={date} max={today} onDate={setDate} onReload={load} loading={loading} />
       </PageHeader>
+
+      {pending > 0 && (
+        <Notice
+          type="warn"
+          className="mb-4"
+          action={
+            <button type="button" className="btn btn-ghost px-3 py-1 text-sm" onClick={openPanel}>
+              Ver
+            </button>
+          }
+        >
+          {pending === 1 ? 'Hay 1 venta hecha sin conexión' : `Hay ${pending} ventas hechas sin conexión`} que todavía no
+          llegan al servidor: aparecerán en el reporte al sincronizar.
+        </Notice>
+      )}
 
       {error ? (
         <Notice

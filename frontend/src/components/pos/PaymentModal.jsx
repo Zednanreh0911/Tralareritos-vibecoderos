@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
-import { ArrowLeft, Banknote, CircleCheck, DollarSign, LoaderCircle, Smartphone, Trash2 } from 'lucide-react';
+import { ArrowLeft, Banknote, CircleCheck, CloudOff, DollarSign, LoaderCircle, Smartphone, Trash2 } from 'lucide-react';
 import Modal from '../Modal.jsx';
 import Notice from '../Notice.jsx';
 import { saveSale } from '../../services/sales.js';
 import { ApiError, NetworkError } from '../../api/client.js';
 import { useRate } from '../../context/RateContext.jsx';
+import { useAuth } from '../../context/AuthContext.jsx';
 import { centsToInput, fmtRate, parseAmountInput } from '../../utils/format.js';
 import { uuid } from '../../utils/uuid.js';
 import { METHODS } from '../../utils/paymentMethods.js';
@@ -43,6 +44,7 @@ const newLine = (direction, method, amountCents) => ({
  */
 export default function PaymentModal({ items, onClose, onSaved, onStale }) {
   const { rate, rateE4 } = useRate();
+  const { user } = useAuth();
   const banks = useBanks();
   const [frozen] = useState(() => ({ rate, rateE4, clientSaleId: uuid() }));
   const [lines, setLines] = useState([]);
@@ -131,7 +133,11 @@ export default function PaymentModal({ items, onClose, onSaved, onStale }) {
       })),
     };
     try {
-      const result = await saveSale(saleInput);
+      const result = await saveSale(user.id, saleInput, {
+        total_usd_cents: totals.total_usd_cents,
+        total_bs_cents: totals.total_bs_cents,
+        items: items.map(({ product, quantity }) => ({ name: product.name, quantity })),
+      });
       onSaved(result);
       setDone({ result, totals, change: payments.filter((p) => p.direction === 'CHANGE') });
     } catch (err) {
@@ -158,14 +164,24 @@ export default function PaymentModal({ items, onClose, onSaved, onStale }) {
     const changeText = done.change.length
       ? done.change.map((c) => (c.currency === 'USD' ? fmtUsd(c.amount_cents) : `${fmtBs(c.amount_cents)} (${METHODS[c.method].short})`)).join(' + ')
       : null;
+    const offline = done.result.offline;
     return (
-      <Modal open onClose={onClose} title="Venta registrada" size="sm">
+      <Modal open onClose={onClose} title={offline ? 'Venta guardada sin conexión' : 'Venta registrada'} size="sm">
         <div className="flex flex-col items-center text-center">
-          <div className="grid h-16 w-16 place-items-center rounded-full border-2 border-ink bg-ok-bg text-ok shadow-hard-sm">
-            <CircleCheck size={34} />
+          <div
+            className={`grid h-16 w-16 place-items-center rounded-full border-2 border-ink shadow-hard-sm ${
+              offline ? 'bg-warn-bg text-warn' : 'bg-ok-bg text-ok'
+            }`}
+          >
+            {offline ? <CloudOff size={32} /> : <CircleCheck size={34} />}
           </div>
           <p className="mt-4 font-display text-4xl tabular-nums">{fmtUsd(done.totals.total_usd_cents)}</p>
           <p className="text-muted tabular-nums">{fmtBs(done.totals.total_bs_cents)}</p>
+          {offline && (
+            <p className="mt-2 text-sm font-semibold text-warn">
+              Quedó guardada en este equipo y se enviará sola cuando vuelva el internet. El stock ya se descontó.
+            </p>
+          )}
           {done.result.already_existed && (
             <p className="mt-2 text-sm text-muted">Esta venta ya estaba registrada; no se duplicó.</p>
           )}

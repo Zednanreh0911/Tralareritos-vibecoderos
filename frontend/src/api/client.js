@@ -26,6 +26,10 @@ export class NetworkError extends Error {
   }
 }
 
+// Avisa si el servidor responde o no (lo escucha NetworkContext para el modo sin conexión)
+export const connection = new EventTarget();
+const report = (reachable) => connection.dispatchEvent(new CustomEvent('status', { detail: { reachable } }));
+
 export async function request(method, path, { body, auth = true } = {}) {
   const token = auth ? localStorage.getItem(TOKEN_KEY) : null;
 
@@ -66,9 +70,11 @@ export async function request(method, path, { body, auth = true } = {}) {
     // 5xx sin cuerpo JSON (proxy caído, servidor reiniciando) = sin conexión.
     // 5xx con { code } (ej. 502 RATE_PROVIDER_UNAVAILABLE) es un error del backend con mensaje.
     if (status >= 500 && !data?.code) throw new NetworkError(new ApiError(status, data));
+    report(true);
     if (status >= 400) throw new ApiError(status, data);
     return data;
   } catch (err) {
+    if (err instanceof NetworkError) report(false);
     if (err instanceof ApiError && auth && ['UNAUTHORIZED', 'TOKEN_EXPIRED'].includes(err.code)) {
       window.dispatchEvent(new Event('auth:expired'));
     }

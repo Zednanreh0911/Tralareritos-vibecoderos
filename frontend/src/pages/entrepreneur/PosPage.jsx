@@ -7,6 +7,7 @@ import PaymentModal from '../../components/pos/PaymentModal.jsx';
 import { useProducts } from '../../hooks/useProducts.js';
 import { NetworkError } from '../../api/client.js';
 import { useRate } from '../../context/RateContext.jsx';
+import { useNetwork } from '../../context/NetworkContext.jsx';
 import { computeTotals, fmtUsd } from '../../utils/money.js';
 
 function normalize(s) {
@@ -15,7 +16,8 @@ function normalize(s) {
 
 export default function PosPage() {
   const { rate, rateE4, isToday, rateDate } = useRate();
-  const { products, loading, error, reload, applyStock } = useProducts();
+  const { products, loading, error, fromCache, reload, applyStock } = useProducts();
+  const { conflicts, openPanel } = useNetwork();
   const [cart, setCart] = useState(() => new Map()); // product_id -> cantidad
   const [query, setQuery] = useState('');
   const [paying, setPaying] = useState(false);
@@ -88,6 +90,26 @@ export default function PosPage() {
           />
         </div>
       </div>
+
+      {conflicts > 0 && (
+        <Notice
+          type="danger"
+          title={conflicts === 1 ? '1 venta sin conexión quedó en conflicto' : `${conflicts} ventas sin conexión quedaron en conflicto`}
+          className="mb-4"
+          action={
+            <button type="button" className="btn btn-ghost px-3 py-1 text-sm" onClick={openPanel}>
+              Revisar
+            </button>
+          }
+        >
+          El producto se agotó en otro equipo o la referencia del Pago Móvil ya estaba usada. Revisa y devuelve el dinero o cambia el producto.
+        </Notice>
+      )}
+      {fromCache && (
+        <Notice type="offline" className="mb-4">
+          Productos y stock de la última copia guardada en este equipo, descontando las ventas hechas sin conexión.
+        </Notice>
+      )}
 
       {!rate && (
         <Notice type="danger" title="No hay tasa del día descargada" className="mb-4">

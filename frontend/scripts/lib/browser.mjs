@@ -1,12 +1,14 @@
 // Chrome headless por el protocolo DevTools, sin dependencias (Node 22+).
 // Lo usan los scripts e2e: abre Chrome, da helpers para navegar, evaluar, escribir y capturar.
 import { spawn } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export async function openBrowser({ out, port = 9335, width = 1440, height = 1000 }) {
   mkdirSync(out, { recursive: true });
+  // Perfil limpio en cada corrida: sin IndexedDB, service worker ni sesión de la anterior
+  rmSync(`${out}/profile`, { recursive: true, force: true });
   const CHROME = process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
   const chrome = spawn(CHROME, [
     '--headless=new', '--disable-gpu', '--hide-scrollbars', `--remote-debugging-port=${port}`,
@@ -44,6 +46,7 @@ export async function openBrowser({ out, port = 9335, width = 1440, height = 100
     window.__click = (text) => { const b = window.__btn(text); if (!b) throw new Error('No hay botón: ' + text); b.click(); return true; };
     window.__type = (el, value) => { const proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement : HTMLInputElement; Object.getOwnPropertyDescriptor(proto.prototype, 'value').set.call(el, value); el.dispatchEvent(new Event('input', { bubbles: true })); };
     window.__text = () => document.body.innerText.toLowerCase();
+    window.__select = (el, value) => { Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(el, value); el.dispatchEvent(new Event('change', { bubbles: true })); };
   `;
   const evaluate = async (expr) => {
     const res = await send('Runtime.evaluate', { expression: H + expr, awaitPromise: true, returnByValue: true });
@@ -69,6 +72,12 @@ export async function openBrowser({ out, port = 9335, width = 1440, height = 100
       console.log('captura', name);
     },
     mobile: () => send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true }),
+    // Corta o devuelve el internet del navegador (navigator.onLine + fetch fallan)
+    async setOffline(offline) {
+      await send('Network.enable');
+      await send('Network.emulateNetworkConditions', { offline, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+      await sleep(500);
+    },
     async login(base, email) {
       await this.goto(base + '/login');
       await evaluate('localStorage.clear()');

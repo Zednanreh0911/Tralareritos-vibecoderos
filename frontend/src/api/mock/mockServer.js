@@ -219,6 +219,56 @@ function createSale(db, user, input) {
   );
 }
 
+// Una venta hecha sin conexión (contrato §7.2): el dinero ya se cobró, así que se acepta
+// el precio del cliente y cualquier tasa existente; los conflictos se guardan sin tocar stock.
+function syncSale(db, user, input) {
+  const base = { client_sale_id: input?.client_sale_id };
+  const existing = db.sales.find((s) => s.client_sale_id === input?.client_sale_id);
+  if (existing) return { ...base, status: 'ALREADY_SYNCED', sale_id: existing.id };
+  const reject = (code, error, details = {}) => ({ ...base, status: 'REJECTED', error: { error, code, details } });
+
+  const issues = validateSaleInput(input);
+  if (issues.length) return reject('VALIDATION_ERROR', issues[0], { issues });
+  if (!db.rates.some((r) => r.rate_bs_per_usd === input.rate_applied)) return reject('INVALID_RATE', 'La tasa enviada no existe');
+  const rateE4 = parseRate(input.rate_applied);
+
+  const items = [];
+  for (const it of input.items) {
+    const prod = db.products.find((x) => x.id === it.product_id && x.stand_id === user.stand_id);
+    if (!prod) return reject('NOT_FOUND', 'Producto no encontrado');
+    items.push({ prod, it });
+  }
+  const totals = computeTotals(input.items, rateE4);
+  const check = checkPayments(totals.total_bs_cents, input.payments, rateE4);
+  if (!check.ok) return reject('PAYMENT_MISMATCH', 'Los pagos no cuadran con el total', { total_bs_cents: totals.total_bs_cents, net_bs: check.net_bs, diff_bs: check.diff_bs });
+
+  const failed_items = items
+    .filter(({ prod, it }) => prod.stock < it.quantity)
+    .map(({ prod, it }) => ({ product_id: prod.id, product_name: prod.name, requested: it.quantity, available: prod.stock }));
+  const dupRef = input.payments.find((p) => p.method === 'PAGO_MOVIL' && p.direction === 'IN' && findUsedRef(db, p.reference_code))?.reference_code;
+
+  let status = 'COMPLETED';
+  let conflict_reason = null;
+  if (failed_items.length) {
+    status = 'CONFLICT_STOCK';
+    conflict_reason = `${failed_items.map((f) => f.product_name).join(', ')} agotado antes de sincronizar`;
+  } else if (dupRef) {
+    status = 'CONFLICT_PAYMENT';
+    conflict_reason = `Referencia #${dupRef} ya registrada en otra venta`;
+  }
+
+  const now = new Date().toISOString();
+  if (status === 'COMPLETED') for (const { prod, it } of items) { prod.stock -= it.quantity; prod.updated_at = now; }
+  const sale = {
+    id: uuid(), client_sale_id: input.client_sale_id, stand_id: user.stand_id, seller_id: user.id,
+    rate_applied: input.rate_applied, ...totals, status, conflict_reason, sold_at: input.sold_at ?? now, synced_at: now,
+    items: items.map(({ prod, it }) => ({ product_id: prod.id, product_name_snapshot: prod.name, quantity: it.quantity, unit_price_usd_cents: it.unit_price_usd_cents })),
+    payments: input.payments.map((p) => ({ direction: p.direction, method: p.method, currency: p.currency, amount_cents: p.amount_cents, reference_code: p.reference_code ?? null, bank_code: p.bank_code ?? null })),
+  };
+  db.sales.push(sale);
+  return { ...base, status, sale_id: sale.id, ...(conflict_reason && { conflict_reason }), ...(failed_items.length && { failed_items }) };
+}
+
 export async function handleMock(method, fullPath, body, token) {
   await sleep(150 + Math.random() * 250);
   // DevTools > Network > Offline también apaga el servidor simulado
@@ -424,6 +474,32 @@ export async function handleMock(method, fullPath, body, token) {
       save(db);
       return { status: 204, data: null };
     }
+  }
+
+  if (route === 'GET /sync/bootstrap') {
+    if ((denied = requireRole('emprendedor'))) return denied;
+    const stand = db.stands.find((s) => s.id === user.stand_id);
+    const today = caracasDate(new Date().toISOString());
+    return ok({
+      server_time: new Date().toISOString(),
+      rate_bs_per_usd: Number(currentRate(db).rate_bs_per_usd),
+      stand: { id: stand.id, name: stand.name, slug: stand.slug },
+      products: db.products.filter((x) => x.stand_id === stand.id && x.active),
+      recent_pago_movil_refs: db.sales
+        .filter((s) => s.status === 'COMPLETED' && caracasDate(s.sold_at) === today)
+        .flatMap((s) => s.payments.filter((p) => p.method === 'PAGO_MOVIL' && p.direction === 'IN').map((p) => p.reference_code)),
+    });
+  }
+
+  if (route === 'POST /sync/sales') {
+    if ((denied = requireRole('emprendedor'))) return denied;
+    const list = Array.isArray(body?.sales) ? body.sales : null;
+    if (!list || list.length > 100) return fail(400, 'VALIDATION_ERROR', 'sales debe ser una lista de máximo 100 ventas');
+    const ordered = list.map((sale, i) => ({ sale, i })).sort((a, b) => (a.sale?.sold_at ?? '').localeCompare(b.sale?.sold_at ?? ''));
+    const results = [];
+    for (const { sale, i } of ordered) results[i] = syncSale(db, user, sale);
+    save(db);
+    return ok({ results });
   }
 
   if (route === 'POST /sales') {

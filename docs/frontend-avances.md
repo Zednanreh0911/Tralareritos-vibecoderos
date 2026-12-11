@@ -1,7 +1,7 @@
 # Avances del Frontend — Feria de la IW
 
 > Registro de lo que se ha desarrollado en `frontend/`, lo pendiente y las decisiones tomadas.
-> Última actualización: 11/12/2026 (F2 organizador, F5 reporte del stand y F6 catálogo QR).
+> Última actualización: 11/12/2026 (F8 vender sin internet; probado con el sync y el catálogo público del backend `393fcce`).
 >
 > Documentos relacionados:
 > - `docs/contrato-api.md` — contrato frontend/backend (**v2**; manda sobre todo lo demás).
@@ -14,9 +14,11 @@
 ## ▶️ Retomar aquí (estado al cerrar la sesión del 11/12/2026)
 
 **Rama de trabajo del frontend:** `feat/fe-pos`. El backend trabaja en `backend`.
-**`main` tiene todo** (frontend F2–F6 + backend hasta `7990037`): se fusionó el 11/12/2026 con todas las pruebas en verde.
+**`main`** tiene frontend F2–F6 + backend hasta `393fcce`. **F8 (sin internet) está en `feat/fe-pos`**, ya fusionada con ese `main` y con todas las pruebas en verde; falta llevarla a `main`.
 
 **Lo último que se hizo:**
+- **F8 Vender sin internet (giro de las 12:30)** terminado y probado contra el backend real (`/sync/bootstrap` + `/sync/sales` de `393fcce`): e2e offline 18/18 (backend) y 19/19 (simulador). Detalle en la sección F8.
+- **Revisión del backend `393fcce`:** sync offline y catálogo público coinciden con el contrato y con el front **sin cambios**. El catálogo QR ya se probó contra el backend real (11/11). Backend 167/167.
 - **Fusión con el backend `7990037`:** el Pago Móvil ahora exige banco → la caja usa un desplegable de bancos nacionales (copia local en `utils/banks.js`, se actualiza con `GET /api/payments/banks`). Stands: el backend ya crea la cuenta del emprendedor, y el organizador puede **agregar emprendedor** a un stand sin cuenta (`POST /stands/:id/entrepreneurs`). Pruebas: backend 158/158; e2e caja 19/19, reporte 13/13, organizador 22/22, catálogo 11/11.
 - ⚠️ Un backend que ya estaba corriendo antes de la fusión **hay que reiniciarlo** (`npm start`) para que tenga los bancos y los emprendedores.
 - **F2 Organizador** terminado: resumen de la feria (`/organizer`) con plan B hasta que exista `/reports/general`, stands (crear con cuenta del emprendedor, editar, activar/desactivar, QR) y aviso "Falta la tasa de hoy". Solo se ofrece la **tasa BCV** (decisión del equipo: no se muestra la paralela). Probado con backend real (20/20).
@@ -26,7 +28,7 @@
 - El backend ya tiene `money.js` idéntico al del front, CRUD de productos y `POST/GET /api/sales`: **coinciden con el front sin cambios**.
 - Se separaron las bases: `feria_iw` (app/demo, en `backend/.env`) y `feria_iw_test` (pruebas, en `backend/.env.test`, se borra en cada `npm test`).
 
-**Siguiente tarea:** F8 modo offline (el giro de las 12:30: vender sin internet y sincronizar sin duplicar ni vender dos veces el último producto). Necesita `GET /api/sync/bootstrap` y `POST /api/sync/sales` del backend (contrato §7).
+**Siguiente tarea:** F7 aviso de Pago Móvil repetido al escribir la referencia (hoy se bloquea al confirmar, en línea y sin conexión). Para la demo del giro: `npm run build && npm run preview` (el service worker solo existe en el build).
 
 **QR desde teléfonos:** con `localhost` el QR no abre en un teléfono. Levantar el front con `npm run dev:red` (expone la IP de la red) y abrir la app con esa IP, o poner `VITE_PUBLIC_URL=http://<ip>:5173` en `frontend/.env.local`. El backend también debe aceptar esa IP en CORS.
 
@@ -79,9 +81,22 @@ cd frontend
 VITE_USE_MOCKS=true npx vite --port 5174 --bypass-lock
 # Organizador contra el backend real (+ simulador); seed antes y después
 MOCK_BASE=http://localhost:5174 node scripts/e2e-organizador.mjs e2e-capturas
-# Catálogo QR (solo simulador hasta que el backend tenga el catálogo público)
+# Catálogo QR: con el simulador, o con el backend real (MODE=api; seed antes y después)
 BASE=http://localhost:5174 node scripts/e2e-catalogo.mjs e2e-capturas
+MODE=api BASE=http://localhost:5173 API=http://localhost:4000/api node scripts/e2e-catalogo.mjs e2e-capturas
 ```
+
+### Prueba del modo sin internet (F8)
+
+Necesita el **build** (el service worker no existe en `npm run dev`):
+
+```bash
+cd frontend
+npm run build && npx vite preview --port 4173        # VITE_USE_MOCKS=false + VITE_API_URL para el backend real
+MODE=api BASE=http://localhost:4173 API=http://localhost:4000/api node scripts/e2e-offline.mjs e2e-capturas
+# o con el simulador: VITE_USE_MOCKS=true npm run build … y MODE=mock
+```
+Corta la red de Chrome, vende 2 (incluido el último pastelito), recarga sin internet, otro equipo vende ese mismo pastelito, vuelve la red y comprueba: 0 pendientes, conflicto visible, reenvío sin duplicar, y en el servidor cada venta una sola vez. Con `MODE=api` correr `npm run seed` en `backend/` antes y después.
 Los scripts nuevos comparten `scripts/lib/browser.mjs` (Chrome headless sin dependencias).
 
 ---
@@ -94,8 +109,8 @@ Los scripts nuevos comparten `scripts/lib/browser.mjs` (Chrome headless sin depe
 | Extra: marca oficial de Industrial Week | ✅ Hecho |
 | **2.** Inventario + POS + `PaymentModal` (cobro + vuelto mixto) | ✅ Hecho y probado con el backend real + PostgreSQL |
 | **3.** Reporte del stand + dashboard del organizador | ✅ Hecho (con plan B hasta P4) |
-| **4.** Página QR `/stand/:slug` + alerta de pago móvil repetido | 🟡 Catálogo QR hecho (espera P5 del backend); alerta al escribir la referencia pendiente (el duplicado ya se bloquea al confirmar) |
-| **5.** PWA + Dexie + `syncEngine` + UI de conflictos | ⏳ Pendiente |
+| **4.** Página QR `/stand/:slug` + alerta de pago móvil repetido | ✅ Catálogo QR probado con el backend real; 🟡 alerta al escribir la referencia pendiente (el duplicado ya se bloquea al confirmar) |
+| **5.** PWA + Dexie + `syncEngine` + UI de conflictos | ✅ Hecho y probado con el backend real |
 
 ---
 
@@ -154,6 +169,16 @@ Los scripts nuevos comparten `scripts/lib/browser.mjs` (Chrome headless sin depe
 - [x] Etiquetas de métodos de pago compartidas entre caja y reporte (`utils/paymentMethods.js`).
 - [x] Probado con backend real + PostgreSQL (13 verificaciones, escritorio y móvil). Script: `frontend/scripts/e2e-reporte.mjs`.
 
+### F8. Vender sin internet (giro de las 12:30)
+- [x] **Cola local** (`src/offline/`, IndexedDB con Dexie, una base por usuario `iw-offline-<id>`): si no hay conexión (o la red falla a mitad del cobro) la venta se guarda en el equipo como `PENDING_SYNC`. Todo pasa por `services/sales.js → saveSale()`.
+- [x] **No vender dos veces el último:** stock local = copia del servidor − ventas pendientes − ventas ya enviadas que la copia aún no refleja. Sin conexión no se puede vender más de lo que queda en el equipo.
+- [x] **Pago Móvil repetido sin conexión:** se compara con las referencias del día (`recent_pago_movil_refs` de `/sync/bootstrap`) y con las de la cola.
+- [x] **Sincronización** (`offline/syncEngine.js`): automática al volver la red (evento `online` + ping al servidor cada 15 s), al entrar, y con el botón "Sincronizar ahora". Lotes de 100 a `POST /api/sync/sales` ordenados por `sold_at`; con un candado para no sincronizar dos veces a la vez. Resultados §7.2: `COMPLETED`/`ALREADY_SYNCED` → enviada; `CONFLICT_STOCK`/`CONFLICT_PAYMENT`/`REJECTED` → conflicto; red caída → sigue pendiente. Plan B si el backend no tuviera `/sync/sales` (404): reenvía cada venta por `POST /api/sales` (también idempotente).
+- [x] **Sin duplicar:** el `client_sale_id` se crea una vez por cobro; reintentos y reenvíos devuelven `ALREADY_SYNCED`.
+- [x] **Interfaz:** indicador En línea / Sin conexión en la barra con contadores, franja "Modo sin conexión", pantalla "Venta guardada sin conexión", panel de ventas por enviar / con conflicto / enviadas ("Ya lo resolví"), aviso de conflictos en la caja y de ventas sin enviar en el reporte (se recarga solo al sincronizar).
+- [x] **PWA** (`vite-plugin-pwa`, solo en el build): la app abre aunque se recargue sin internet; la API nunca se guarda en caché.
+- [x] Simulador con `/sync/bootstrap` y `/sync/sales`; DevTools → Network → Offline apaga también el simulador.
+
 ### Servidor simulado (`src/api/mock/`)
 - [x] Imita al backend según el contrato v2 para trabajar sin él: login, tasa, stands, productos, **ventas completas** (idempotencia, `PRICE_CHANGED`, cuadre con `checkPayments`, pago móvil repetido, stock), historial, reportes, catálogo público.
 - [x] Mismos datos que `backend/src/db/seed.js`. Se guarda en `localStorage` (`iw.mockdb.v2`).
@@ -171,9 +196,11 @@ Los scripts nuevos comparten `scripts/lib/browser.mjs` (Chrome headless sin depe
 - **Tolerancia del cuadre con tasas altas.** `TOLERANCE_BS_CENTS = 100` (Bs 1,00) se pensó con tasa ~52. Con la tasa real (~939 Bs/$) un centavo de dólar vale Bs 9,39, así que un pago en $ redondeado al centavo puede quedar hasta ~Bs 4,70 por encima o por debajo y no cuadra: la caja obliga a completar esos bolívares con otra línea. El frontend ya redondea lo mejor posible (ej. vuelto de $2,00 y no $1,99), pero para pagos mixtos conviene que la tolerancia sea **medio centavo de dólar en Bs**: `max(100, ceil(usdToBs(1, rateE4) / 2))`. Es un cambio a `money.js` y debe hacerse en los dos lados a la vez.
 - Detalle menor: el mensaje de `DUPLICATE_PAGO_MOVIL` del backend no incluye la hora de la venta original (`details.used_at` sí viene); el front lo muestra igual.
 
+- **Ventas en conflicto sin pagos:** `/sync/sales` guarda las ventas `CONFLICT_*` sin sus `sale_payments`. Está bien para el reporte (solo suma `COMPLETED`), pero el organizador no podría ver cuánto dinero hay que devolver. Si se quiere mostrar, guardar también los pagos.
+
 ### Lo que el frontend necesita del backend, en orden
-1. **P6 Sync offline** `GET /api/sync/bootstrap` + `POST /api/sync/sales` (F8, el giro de las 12:30). Es lo más urgente.
-2. **P5 Catálogo público** `GET /api/public/stands/:slug/catalog` (el QR ya está listo en el front) y `GET /api/payments/check-reference` (F7).
+1. ~~P6 Sync offline~~ ✅ y ~~P5 Catálogo público~~ ✅ (`393fcce`, probados con el front).
+2. `GET /api/payments/check-reference` (F7, aviso al escribir la referencia).
 3. **P4 Reportes:** `GET /api/reports/stand` y `GET /api/reports/general`. El front ya funciona sin ellos (plan B), así que es lo menos urgente.
 
 ---
@@ -195,7 +222,7 @@ Usuarios (clave `feria123`): `organizador@feria.com`, `arepas@feria.com`, `artes
 
 ## Siguientes pasos
 
-1. **F8** Modo offline (PWA + IndexedDB + sincronización): el giro de las 12:30.
+1. Llevar F8 a `main`.
 2. **F7** Alerta de pago móvil repetido al escribir la referencia (`/payments/check-reference`).
 
 ---
@@ -212,3 +239,4 @@ Usuarios (clave `feria123`): `organizador@feria.com`, `arepas@feria.com`, `artes
 | 11/12/2026 | — | F3/F4 probados con backend real y PostgreSQL; script e2e en `frontend/scripts/` |
 | 11/12/2026 | — | F5 Reporte del día del stand, con plan B hasta que exista `/reports/stand` |
 | 11/12/2026 | — | F2 panel del organizador (solo tasa BCV) y F6 catálogo por QR |
+| 11/12/2026 | `546505d` | F8 vender sin internet (Dexie + sync + PWA); probado con el sync del backend `393fcce` |

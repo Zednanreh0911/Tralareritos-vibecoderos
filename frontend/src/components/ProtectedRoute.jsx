@@ -1,6 +1,7 @@
 import { Navigate, Outlet } from 'react-router-dom';
 import { homePathFor, useAuth } from '../context/AuthContext.jsx';
 import Navbar from './Navbar.jsx';
+import SyncPanel from './offline/SyncPanel.jsx';
 
 // Protege un grupo de rutas por rol y les pone el Navbar.
 export default function ProtectedRoute({ role }) {
@@ -14,6 +15,7 @@ export default function ProtectedRoute({ role }) {
       <main className="mx-auto max-w-7xl px-4 py-6">
         <Outlet />
       </main>
+      <SyncPanel />
     </>
   );
 }
