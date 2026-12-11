@@ -63,7 +63,7 @@ const paymentSchema = z.object({
   }
 });
 
-const createSaleSchema = z.object({
+export const createSaleSchema = z.object({
   client_sale_id: z.uuid(),
   rate_applied: z.union([z.string(), z.number()]),
   sold_at: z.iso.datetime({ offset: true }),
