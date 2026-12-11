@@ -61,7 +61,9 @@ export default function Navbar() {
             >
               <Coins size={16} className="text-helmet" aria-hidden="true" />
               <span className="hidden text-xs text-sky-soft sm:inline">Tasa</span>
-              <span className="font-display text-sm tabular-nums">1 $ = {fmtRate(rate)} Bs</span>
+              <span className="font-display text-sm whitespace-nowrap tabular-nums">
+                <span className="hidden sm:inline">1 $ = </span>{fmtRate(rate)} Bs
+              </span>
             </div>
 
             <div className="hidden text-right leading-tight xl:block">

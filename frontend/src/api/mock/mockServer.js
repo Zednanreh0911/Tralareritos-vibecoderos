@@ -5,6 +5,8 @@
 import { createSeed } from './mockData.js';
 import { checkPayments, computeTotals, parseRate, usdToBs, METHOD_CURRENCY } from '../../utils/money.js';
 import { uuid } from '../../utils/uuid.js';
+import { summarizeSales as summarize } from '../../utils/reports.js';
+import { NATIONAL_BANKS, isValidBankCode } from '../../utils/banks.js';
 
 // v2: datos alineados con el seed del backend (cambiar la versión borra los datos viejos)
 const DB_KEY = 'iw.mockdb.v2';
@@ -94,47 +96,6 @@ function findUsedRef(db, ref) {
   return null;
 }
 
-function emptyByMethod() {
-  return {
-    DIVISA_USD: { currency: 'USD', in_cents: 0, change_cents: 0, net_cents: 0 },
-    EFECTIVO_BS: { currency: 'BS', in_cents: 0, change_cents: 0, net_cents: 0 },
-    PAGO_MOVIL: { currency: 'BS', in_cents: 0, change_cents: 0, net_cents: 0 },
-  };
-}
-
-function summarize(sales) {
-  const by_method = emptyByMethod();
-  let total_usd_cents = 0;
-  let total_bs_cents = 0;
-  let sales_count = 0;
-  let conflicts_count = 0;
-  const top = new Map();
-
-  for (const s of sales) {
-    if (s.status !== 'COMPLETED') {
-      conflicts_count++;
-      continue;
-    }
-    sales_count++;
-    total_usd_cents += s.total_usd_cents;
-    total_bs_cents += s.total_bs_cents;
-    for (const p of s.payments) {
-      const m = by_method[p.method];
-      if (p.direction === 'IN') m.in_cents += p.amount_cents;
-      else m.change_cents += p.amount_cents;
-      m.net_cents = m.in_cents - m.change_cents;
-    }
-    for (const it of s.items) {
-      const t = top.get(it.product_id) ?? { product_id: it.product_id, name: it.product_name_snapshot, quantity: 0, total_usd_cents: 0 };
-      t.quantity += it.quantity;
-      t.total_usd_cents += it.quantity * it.unit_price_usd_cents;
-      top.set(it.product_id, t);
-    }
-  }
-  const top_products = [...top.values()].sort((a, b) => b.quantity - a.quantity).slice(0, 5);
-  return { sales_count, total_usd_cents, total_bs_cents, by_method, top_products, conflicts_count };
-}
-
 function validateSaleInput(input) {
   const issues = [];
   if (!input?.client_sale_id) issues.push('client_sale_id requerido');
@@ -149,6 +110,10 @@ function validateSaleInput(input) {
     if (METHOD_CURRENCY[p.method] !== p.currency) issues.push(`currency no coincide con ${p.method}`);
     if (p.method === 'PAGO_MOVIL' && p.direction === 'IN' && !/^\d{4,20}$/.test(p.reference_code ?? ''))
       issues.push('Pago Móvil requiere referencia de 4 a 20 dígitos');
+    if (p.method === 'PAGO_MOVIL' && p.direction === 'IN' && !isValidBankCode(p.bank_code))
+      issues.push('Código de banco obligatorio para Pago Móvil');
+    else if (p.bank_code != null && p.bank_code !== '' && !isValidBankCode(p.bank_code))
+      issues.push('Código de banco nacional no válido');
   }
   return issues;
 }
@@ -282,6 +247,8 @@ export async function handleMock(method, fullPath, body, token) {
 
   if (route === 'GET /settings/rate') return ok(rateResponse(db));
 
+  if (route === 'GET /payments/banks') return ok({ banks: NATIONAL_BANKS });
+
   if ((m = path.match(/^\/public\/stands\/([^/]+)\/catalog$/)) && method === 'GET') {
     const stand = db.stands.find((s) => s.slug === m[1] && s.active);
     if (!stand) return fail(404, 'STAND_NOT_FOUND', 'Ese stand no existe');
@@ -328,6 +295,56 @@ export async function handleMock(method, fullPath, body, token) {
     return ok(rateResponse(db), 201);
   }
 
+  if (route === 'GET /settings/rate/status') {
+    if ((denied = requireRole('organizador'))) return denied;
+    // El simulador no tiene DolarApi: "hay tasa de hoy" si la última se cargó hoy
+    const r = currentRate(db);
+    const today = caracasDate(new Date().toISOString());
+    const hasToday = caracasDate(r.created_at) === today;
+    return ok({
+      date: today,
+      has_rate_today: hasToday,
+      requires_manual_rate: !hasToday,
+      rate: hasToday ? rateResponse(db) : null,
+      last_known_rate: hasToday ? null : rateResponse(db),
+      provider: { name: 'DolarApi (BCV)', available: false, last_attempt_at: new Date().toISOString(), last_success_at: null, error: 'simulador sin internet', bcv_rate: null },
+      message: hasToday ? null : 'No se pudo obtener la tasa del BCV automáticamente (sin conexión con el proveedor de tasas). Ingresa manualmente la tasa del día para poder cobrar.',
+    });
+  }
+
+  if (route === 'GET /settings/rate/suggested') {
+    if ((denied = requireRole('organizador'))) return denied;
+    return fail(502, 'RATE_PROVIDER_UNAVAILABLE', 'No se pudo consultar la tasa externa; ingrésala manualmente');
+  }
+
+  if ((m = path.match(/^\/stands\/([^/]+)\/entrepreneurs$/)) && method === 'POST') {
+    if ((denied = requireRole('organizador'))) return denied;
+    const stand = db.stands.find((s) => s.id === m[1]);
+    if (!stand) return fail(404, 'NOT_FOUND', 'Stand no encontrado');
+    const email = body?.email?.trim().toLowerCase();
+    if (!body?.name?.trim() || !email || (body.password ?? '').length < 6)
+      return fail(400, 'VALIDATION_ERROR', 'Nombre, correo y clave (mínimo 6) son obligatorios');
+    if (db.users.some((u) => u.email === email))
+      return fail(409, 'DUPLICATE', `Ya existe un usuario con el correo "${email}"`);
+    db.users.push({ id: uuid(), name: body.name.trim(), email, password: body.password, role: 'emprendedor', stand_id: stand.id });
+    save(db);
+    return ok({ stand: standResponse(db, stand) }, 201);
+  }
+
+  if ((m = path.match(/^\/stands\/([^/]+)$/)) && method === 'PATCH') {
+    if ((denied = requireRole('organizador'))) return denied;
+    const stand = db.stands.find((s) => s.id === m[1]);
+    if (!stand) return fail(404, 'NOT_FOUND', 'Stand no encontrado');
+    if (body?.name !== undefined) {
+      if (!body.name?.trim() || body.name.trim().length < 2) return fail(400, 'VALIDATION_ERROR', 'Nombre inválido');
+      stand.name = body.name.trim();
+    }
+    if ('description' in (body ?? {})) stand.description = body.description?.trim() || null;
+    if (typeof body?.active === 'boolean') stand.active = body.active;
+    save(db);
+    return ok({ stand: standResponse(db, stand) });
+  }
+
   if (route === 'GET /stands') {
     if ((denied = requireRole('organizador'))) return denied;
     const stands = [...db.stands].sort((a, b) => a.name.localeCompare(b.name));
@@ -343,7 +360,7 @@ export async function handleMock(method, fullPath, body, token) {
       return fail(409, 'DUPLICATE_SLUG', `Ya existe un stand con el slug "${slug}"`);
     const ent = body.entrepreneur;
     if (ent?.email && db.users.some((u) => u.email === ent.email.trim().toLowerCase()))
-      return fail(409, 'VALIDATION_ERROR', `El correo ${ent.email} ya está registrado`);
+      return fail(409, 'DUPLICATE', `Ya existe un usuario con el correo "${ent.email}"`);
     const stand = { id: uuid(), name, slug, description: body.description ?? null, active: true, created_at: new Date().toISOString() };
     db.stands.push(stand);
     if (ent?.email) {

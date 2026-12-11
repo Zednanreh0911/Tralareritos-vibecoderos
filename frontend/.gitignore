@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Capturas de scripts/e2e-caja.mjs
+e2e-capturas/

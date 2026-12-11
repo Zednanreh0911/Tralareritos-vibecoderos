@@ -37,6 +37,13 @@ export function RateProvider({ children }) {
     return data;
   }, [apply]);
 
+  // Tasa tomada de DolarApi por el backend (source: 'BCV' | 'PARALELO')
+  const updateRateFromSource = useCallback(async (source) => {
+    const data = await settingsApi.setRateFromSource(source);
+    apply(data);
+    return data;
+  }, [apply]);
+
   useEffect(() => {
     refresh();
     const id = setInterval(refresh, REFRESH_MS);
@@ -60,8 +67,9 @@ export function RateProvider({ children }) {
       source: info?.source ?? null,
       refresh,
       updateRate,
+      updateRateFromSource,
     }),
-    [info, refresh, updateRate],
+    [info, refresh, updateRate, updateRateFromSource],
   );
 
   return <RateContext.Provider value={value}>{children}</RateContext.Provider>;

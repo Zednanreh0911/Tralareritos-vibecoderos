@@ -13,11 +13,16 @@ export const authApi = {
 export const settingsApi = {
   getRate: () => api.get('/settings/rate', { auth: false }),
   setRate: (rate_bs_per_usd) => api.put('/settings/rate', { rate_bs_per_usd }),
+  setRateFromSource: (source) => api.put('/settings/rate', { source }),
+  rateStatus: ({ retry } = {}) => api.get(`/settings/rate/status${qs({ retry })}`),
+  suggestedRates: () => api.get('/settings/rate/suggested'),
 };
 
 export const standsApi = {
   list: () => api.get('/stands'),
   create: (data) => api.post('/stands', data),
+  update: (id, data) => api.patch(`/stands/${id}`, data),
+  addEntrepreneur: (id, data) => api.post(`/stands/${id}/entrepreneurs`, data),
 };
 
 export const productsApi = {
@@ -44,4 +49,5 @@ export const publicApi = {
 
 export const paymentsApi = {
   checkReference: (ref) => api.get(`/payments/check-reference${qs({ ref })}`),
+  banks: () => api.get('/payments/banks', { auth: false }),
 };
