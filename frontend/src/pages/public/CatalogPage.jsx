@@ -73,7 +73,9 @@ export default function CatalogPage() {
       .sort((a, b) => Number(b.in_stock) - Number(a.in_stock) || a.name.localeCompare(b.name));
   }, [catalog, query]);
 
-  const notFound = error instanceof ApiError && error.status === 404;
+  // Solo STAND_NOT_FOUND significa que el stand no existe; otro 404 (p. ej. "Ruta no encontrada")
+  // es un backend sin el catálogo público (desactualizado o sin reiniciar).
+  const notFound = error instanceof ApiError && error.code === 'STAND_NOT_FOUND';
   const offline = error instanceof NetworkError;
 
   return (
