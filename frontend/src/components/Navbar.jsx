@@ -45,9 +45,9 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-30">
       <div className="bg-navy-950">
-        <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-2">
+        <div className="mx-auto flex max-w-7xl items-center gap-2 px-2 py-2 sm:gap-4 sm:px-4">
           <Link to={homePathFor(user)} className="shrink-0" aria-label="Inicio">
-            <Logo className="h-[60px] w-auto" />
+            <Logo className="h-9 w-auto sm:h-[60px]" />
           </Link>
 
           <nav className="ml-2 hidden items-center gap-1 lg:flex" aria-label="Principal">
@@ -56,15 +56,15 @@ export default function Navbar() {
             ))}
           </nav>
 
-          <div className="ml-auto flex items-center gap-3">
+          <div className="ml-auto flex min-w-0 items-center gap-1.5 sm:gap-3">
             <ConnectionBadge />
             <div
-              className="flex items-center gap-2 rounded-brand-md border-2 border-navy-800 bg-navy-900 px-3 py-1.5 text-white"
+              className="flex items-center gap-1.5 rounded-brand-md border-2 border-navy-800 bg-navy-900 px-2 py-1.5 text-white sm:gap-2 sm:px-3"
               title="Tasa del día vigente"
             >
-              <Coins size={16} className="text-helmet" aria-hidden="true" />
+              <Coins size={16} className="hidden text-helmet sm:block" aria-hidden="true" />
               <span className="hidden text-xs text-sky-soft sm:inline">Tasa</span>
-              <span className="font-display text-sm whitespace-nowrap tabular-nums">
+              <span className="font-display text-xs whitespace-nowrap tabular-nums sm:text-sm">
                 <span className="hidden sm:inline">1 $ = </span>{fmtRate(rate)} Bs
               </span>
             </div>
@@ -79,7 +79,7 @@ export default function Navbar() {
             <button
               type="button"
               onClick={logout}
-              className="grid h-9 w-9 place-items-center rounded-brand-sm text-sky-soft hover:bg-white/10 hover:text-white cursor-pointer"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-brand-sm text-sky-soft hover:bg-white/10 hover:text-white cursor-pointer"
               title="Cerrar sesión"
               aria-label="Cerrar sesión"
             >

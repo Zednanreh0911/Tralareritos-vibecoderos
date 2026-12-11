@@ -20,19 +20,30 @@ export default function ConnectionBadge() {
     <button
       type="button"
       onClick={openPanel}
-      className={`flex items-center gap-1.5 rounded-brand-md border-2 px-2.5 py-1.5 text-xs font-bold cursor-pointer ${cls}`}
+      className={`flex shrink-0 items-center gap-1 rounded-brand-md border-2 px-1.5 py-1.5 sm:gap-1.5 sm:px-2.5 text-xs font-bold cursor-pointer ${cls}`}
       aria-label={`${text}. ${pending} ventas por enviar, ${conflicts} con conflicto. Ver sincronización`}
       title="Ventas sin conexión"
     >
       {icon}
       <span className="hidden sm:inline">{text}</span>
+      {/* Teléfono: un solo contador (rojo si hay conflictos) para que la barra quepa */}
+      {pending + conflicts > 0 && (
+        <span
+          className={`flex items-center gap-0.5 rounded-full px-1.5 py-0.5 tabular-nums sm:hidden ${
+            conflicts ? 'bg-danger text-white' : 'bg-white text-ink'
+          }`}
+        >
+          {conflicts ? <TriangleAlert size={12} aria-hidden="true" /> : <RefreshCw size={12} aria-hidden="true" />}
+          {pending + conflicts}
+        </span>
+      )}
       {pending > 0 && (
-        <span className="flex items-center gap-1 rounded-full bg-white px-1.5 py-0.5 text-ink tabular-nums">
+        <span className="hidden items-center gap-1 rounded-full bg-white px-1.5 py-0.5 text-ink tabular-nums sm:flex">
           <RefreshCw size={12} aria-hidden="true" /> {pending}
         </span>
       )}
       {conflicts > 0 && (
-        <span className="flex items-center gap-1 rounded-full bg-danger px-1.5 py-0.5 text-white tabular-nums">
+        <span className="hidden items-center gap-1 rounded-full bg-danger px-1.5 py-0.5 text-white tabular-nums sm:flex">
           <TriangleAlert size={12} aria-hidden="true" /> {conflicts}
         </span>
       )}
