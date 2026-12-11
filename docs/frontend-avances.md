@@ -26,7 +26,7 @@
 - El backend ya tiene `money.js` idéntico al del front, CRUD de productos y `POST/GET /api/sales`: **coinciden con el front sin cambios**.
 - Se separaron las bases: `feria_iw` (app/demo, en `backend/.env`) y `feria_iw_test` (pruebas, en `backend/.env.test`, se borra en cada `npm test`).
 
-**Siguiente tarea:** F8 modo offline (el giro de las 12:30: vender sin internet y sincronizar sin duplicar ni vender dos veces el último producto). Necesita `POST /api/sales/sync` del backend (contrato §7).
+**Siguiente tarea:** F8 modo offline (el giro de las 12:30: vender sin internet y sincronizar sin duplicar ni vender dos veces el último producto). Necesita `GET /api/sync/bootstrap` y `POST /api/sync/sales` del backend (contrato §7).
 
 **QR desde teléfonos:** con `localhost` el QR no abre en un teléfono. Levantar el front con `npm run dev:red` (expone la IP de la red) y abrir la app con esa IP, o poner `VITE_PUBLIC_URL=http://<ip>:5173` en `frontend/.env.local`. El backend también debe aceptar esa IP en CORS.
 
@@ -172,7 +172,7 @@ Los scripts nuevos comparten `scripts/lib/browser.mjs` (Chrome headless sin depe
 - Detalle menor: el mensaje de `DUPLICATE_PAGO_MOVIL` del backend no incluye la hora de la venta original (`details.used_at` sí viene); el front lo muestra igual.
 
 ### Lo que el frontend necesita del backend, en orden
-1. **P6 Sync offline** `POST /api/sales/sync` (F8, el giro de las 12:30). Es lo más urgente.
+1. **P6 Sync offline** `GET /api/sync/bootstrap` + `POST /api/sync/sales` (F8, el giro de las 12:30). Es lo más urgente.
 2. **P5 Catálogo público** `GET /api/public/stands/:slug/catalog` (el QR ya está listo en el front) y `GET /api/payments/check-reference` (F7).
 3. **P4 Reportes:** `GET /api/reports/stand` y `GET /api/reports/general`. El front ya funciona sin ellos (plan B), así que es lo menos urgente.
 
