@@ -18,11 +18,11 @@
 | **1.** Esquema, seed, auth + roles, tasa del día | ✅ Hecho |
 | Extra: tasa automática desde DolarApi + respaldo sin internet | ✅ Hecho |
 | **2.** CRUD de productos + `POST /api/sales` (moneda dual, vuelto mixto) | ✅ Hecho |
-| **3.** Reporte por stand y reporte general | ⏳ Pendiente |
-| **4.** Catálogo público QR + pago móvil repetido | ⏳ Pendiente |
-| **5.** Sync offline idempotente + `/bootstrap` | ⏳ Pendiente |
+| **3.** Reporte por stand y reporte general | ⏳ Pendiente (el frontend los calcula) |
+| **4.** Catálogo público QR + pago móvil repetido | ✅ Hecho (QR público; pago móvil validado en ventas/sync) |
+| **5.** Sync offline idempotente + `/bootstrap` | ✅ Hecho |
 
-Pruebas: **158 pasando, 0 fallando** (`cd backend && npm test`). Cobertura del código de
+Pruebas: **167 pasando, 0 fallando** (`cd backend && npm test`). Cobertura del código de
 endpoints, middlewares y utilidades: 100 % de líneas.
 
 ---
@@ -93,6 +93,14 @@ Detalle completo en `docs/plan-respaldo-tasas.md`.
 - [x] Validación de bancos nacionales (`src/utils/banks.js`, códigos BCV/SUDEBAN): `bank_code` obligatorio y validado en `PAGO_MOVIL` (`IN`), más `GET /api/payments/banks` para el desplegable del frontend.
 - [x] `GET /api/sales?date=&stand_id=&status=` con filtro de fecha en `America/Caracas` y orden `sold_at DESC`.
 
+### T11. Catálogo público QR (Paso B7)
+- [x] `GET /api/public/stands/:slug/catalog` — público; devuelve `stand`, `rate_bs_per_usd` y productos activos con `price_bs_cents` e `in_stock` (`404 STAND_NOT_FOUND` si no existe o está inactivo).
+- [x] `GET /api/public/catalog` — público; catálogo completo de stands activos.
+
+### T12. Sync offline (Paso B9)
+- [x] `GET /api/sync/bootstrap` — `emprendedor`; snapshot con `server_time`, `rate_bs_per_usd`, `stand`, productos activos y `recent_pago_movil_refs` del día (zona Caracas).
+- [x] `POST /api/sync/sales` — `emprendedor`; hasta 100 ventas, cada una en su propia transacción, devolviendo `COMPLETED`, `ALREADY_SYNCED`, `CONFLICT_STOCK` (prioridad sobre pago), `CONFLICT_PAYMENT` o `REJECTED`.
+
 ---
 
 ## Endpoints disponibles hoy
@@ -117,6 +125,10 @@ Detalle completo en `docs/plan-respaldo-tasas.md`.
 | POST | `/api/sales` | emprendedor |
 | GET | `/api/sales` | autenticado |
 | GET | `/api/payments/banks` | público |
+| GET | `/api/public/stands/:slug/catalog` | público |
+| GET | `/api/public/catalog` | público |
+| GET | `/api/sync/bootstrap` | emprendedor |
+| POST | `/api/sync/sales` | emprendedor |
 
 Formato exacto de cada respuesta: `backend/README.md` y `docs/contrato-api.md` (v2).
 
@@ -129,7 +141,10 @@ Formato exacto de cada respuesta: `backend/README.md` y `docs/contrato-api.md` (
    - **`emprendedor`:** accede al apartado de cobro/caja (`POST /api/sales`) y a la gestión de productos y ventas de **su propio stand** (`GET/POST/PATCH/DELETE /api/products`, `GET /api/sales`).
 2. **Pago Móvil con banco nacional obligatorio:**
    - Consumir `GET /api/payments/banks` (público) para poblar el desplegable con los 27 bancos oficiales (BCV/SUDEBAN).
-   - En `POST /api/sales`, cuando `method === "PAGO_MOVIL"` y `direction === "IN"`, ahora **`bank_code` es obligatorio** (y se valida contra la lista oficial; si falta o no es válido → `400 VALIDATION_ERROR`).
+   - En `POST /api/sales` y `POST /api/sync/sales`, cuando `method === "PAGO_MOVIL"` y `direction === "IN"`, ahora **`bank_code` es obligatorio** (y se valida contra la lista oficial; si falta o no es válido → `400 VALIDATION_ERROR` en `/sales` o `REJECTED` en `/sync/sales`).
+3. **Sync offline y Catálogo público QR ya disponibles:**
+   - `GET /api/sync/bootstrap` y `POST /api/sync/sales` listos según el contrato §7.
+   - `GET /api/public/stands/:slug/catalog` (y `GET /api/public/catalog`) listos según el contrato §6.1.
 
 ---
 
