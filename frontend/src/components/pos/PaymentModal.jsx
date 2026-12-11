@@ -7,15 +7,10 @@ import { ApiError, NetworkError } from '../../api/client.js';
 import { useRate } from '../../context/RateContext.jsx';
 import { centsToInput, fmtRate, parseAmountInput } from '../../utils/format.js';
 import { uuid } from '../../utils/uuid.js';
+import { METHODS } from '../../utils/paymentMethods.js';
 import {
   METHOD_CURRENCY, TOLERANCE_BS_CENTS, bsToUsd, checkPayments, computeTotals, fmtBs, fmtUsd, usdToBs,
 } from '../../utils/money.js';
-
-const METHODS = {
-  DIVISA_USD: { label: 'Divisas ($)', short: 'Divisas', icon: DollarSign, cls: 'bg-ok-bg text-ok' },
-  EFECTIVO_BS: { label: 'Efectivo (Bs)', short: 'Efectivo Bs', icon: Banknote, cls: 'bg-cream text-ink' },
-  PAGO_MOVIL: { label: 'Pago Móvil (Bs)', short: 'Pago Móvil', icon: Smartphone, cls: 'bg-sky/25 text-mascot-deep' },
-};
 
 const REF_RE = /^\d{4,20}$/;
 const BANK_RE = /^\d{4}$/;

@@ -6,7 +6,8 @@ import LoginPage from './pages/LoginPage.jsx';
 import RateConfigPage from './pages/organizer/RateConfigPage.jsx';
 import PosPage from './pages/entrepreneur/PosPage.jsx';
 import InventoryPage from './pages/entrepreneur/InventoryPage.jsx';
-import { DashboardPage, StandReportPage, StandsPage } from './pages/placeholders.jsx';
+import StandReportPage from './pages/entrepreneur/StandReportPage.jsx';
+import { DashboardPage, StandsPage } from './pages/placeholders.jsx';
 
 function HomeRedirect() {
   const { user } = useAuth();

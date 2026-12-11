@@ -2,9 +2,6 @@
 // Cada una se reemplaza por su archivo real cuando toque.
 import ComingSoon from '../components/ComingSoon.jsx';
 
-export const StandReportPage = () => (
-  <ComingSoon title="Mi reporte del día" subtitle="Lo vendido y lo que hay en caja." step="F5" />
-);
 export const DashboardPage = () => (
   <ComingSoon title="Resumen de la feria" subtitle="Ventas de todos los stands." step="F2" />
 );
