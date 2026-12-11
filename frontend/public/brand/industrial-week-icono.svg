@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="linear-gradient-1" x1="183.601" y1="130.601" x2="328.399" y2="381.399" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff9a2e"/>
+      <stop offset="1" stop-color="#f26a10"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-2" x1="131.537" y1="332.352" x2="210.463" y2="195.648" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2a6fc4"/>
+      <stop offset="1" stop-color="#5aa8f5"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-3" x1="229.698" y1="178.735" x2="282.302" y2="323.265" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5aa8f5"/>
+      <stop offset="1" stop-color="#2f7fd6"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-4" x1="232.082" y1="152.823" x2="279.918" y2="235.677" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffa040"/>
+      <stop offset="1" stop-color="#e8670f"/>
+    </linearGradient>
+  </defs>
+  <title>Icono</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <polygon id="Engranaje" points="382.9,239.4 405.4,242.5 405.4,269.5 382.9,272.6 374.2,305.1 392.1,319 378.6,342.4 357.6,333.8 333.8,357.6 342.4,378.6 319,392.1 305.1,374.2 272.6,382.9 269.5,405.4 242.5,405.4 239.4,382.9 206.9,374.2 193,392.1 169.6,378.6 178.2,357.6 154.4,333.8 133.4,342.4 119.9,319 137.8,305.1 129.1,272.6 106.6,269.5 106.6,242.5 129.1,239.4 137.8,206.9 119.9,193 133.4,169.6 154.4,178.2 178.2,154.4 169.6,133.4 193,119.9 206.9,137.8 239.4,129.1 242.5,106.6 269.5,106.6 272.6,129.1 305.1,137.8 319,119.9 342.4,133.4 333.8,154.4 357.6,178.2 378.6,169.6 392.1,193 374.2,206.9" fill="#1d3f73" stroke="#2b5ea8" stroke-width="3" stroke-linejoin="round"/>
+    <circle id="Sol_naranja" data-name="Sol naranja" cx="256" cy="256" r="106" fill="url(#linear-gradient-1)"/>
+    <path id="Ala_izquierda" data-name="Ala izquierda" d="M212 328 C172 318 138 288 124 228 C140 234 148 240 156 248 C147 231 146 218 148 202 C164 216 170 228 177 244 C174 226 178 212 186 200 C196 226 202 252 218 294 Z" fill="url(#linear-gradient-2)" stroke="#0b1a33" stroke-width="4" stroke-linejoin="round"/>
+    <path id="Ala_derecha" data-name="Ala derecha" d="M300 308 C332 318 344 350 334 374 C318 360 306 350 294 344 Z" fill="#2a6fc4" stroke="#0b1a33" stroke-width="4" stroke-linejoin="round"/>
+    <path id="Patas" d="M236 378 L232 396 M236 378 L240 396 M276 378 L272 396 M276 378 L280 396" fill="none" stroke="#f5861f" stroke-width="6" stroke-linecap="round" stroke-miterlimit="10"/>
+    <ellipse id="Cuerpo" cx="256" cy="333" rx="58" ry="53" fill="#2f7fd6" stroke="#0b1a33" stroke-width="4" stroke-miterlimit="10"/>
+    <ellipse id="Pecho" cx="256" cy="343" rx="34" ry="35" fill="#ffcf8a"/>
+    <path id="Diadema_audifonos" data-name="Diadema audifonos" d="M190 261 C186 184 326 184 322 261" fill="none" stroke="#1c2a40" stroke-width="9" stroke-linecap="round" stroke-miterlimit="10"/>
+    <circle id="Cabeza" cx="256" cy="251" r="60" fill="url(#linear-gradient-3)" stroke="#0b1a33" stroke-width="4" stroke-miterlimit="10"/>
+    <ellipse id="Ojo_izq" data-name="Ojo izq" cx="233" cy="248" rx="16" ry="20" fill="#ffffff" stroke="#0b1a33" stroke-width="3" stroke-miterlimit="10"/>
+    <ellipse id="Ojo_der" data-name="Ojo der" cx="279" cy="248" rx="16" ry="20" fill="#ffffff" stroke="#0b1a33" stroke-width="3" stroke-miterlimit="10"/>
+    <ellipse id="Pupila_izq" data-name="Pupila izq" cx="238.5" cy="251.5" rx="8.5" ry="10.5" fill="#0b1a33"/>
+    <ellipse id="Pupila_der" data-name="Pupila der" cx="273.5" cy="251.5" rx="8.5" ry="10.5" fill="#0b1a33"/>
+    <path id="Brillos_ojos" data-name="Brillos ojos" d="M234 242 M234 246 C234 248.209 235.791 250 238 250 C240.209 250 242 248.209 242 246 C242 243.791 240.209 242 238 242 C235.791 242 234 243.791 234 246 Z M269 242 M269 246 C269 248.209 270.791 250 273 250 C275.209 250 277 248.209 277 246 C277 243.791 275.209 242 273 242 C270.791 242 269 243.791 269 246 Z" fill="#ffffff"/>
+    <path id="Pico" d="M241 271 C251 264.333 261 264.333 271 271 C267.667 285 262.667 292.667 256 294 C249.333 292.667 244.333 285 241 271 Z" fill="#ff9a2e" stroke="#0b1a33" stroke-width="3" stroke-linejoin="round"/>
+    <path id="Mejillas" d="M207 278 M207 278 C207 281.314 211.029 284 216 284 C220.971 284 225 281.314 225 278 C225 274.686 220.971 272 216 272 C211.029 272 207 274.686 207 278 Z M287 278 C287 281.314 291.029 284 296 284 C300.971 284 305 281.314 305 278 C305 274.686 300.971 272 296 272 C291.029 272 287 274.686 287 278 Z" fill="#ff7a8a" opacity="0.55"/>
+    <path id="Audifono_izq" data-name="Audifono izq" d="M191 234 L193 234 C199.075 234 204 238.925 204 245 L204 271 C204 277.075 199.075 282 193 282 L191 282 C184.925 282 180 277.075 180 271 L180 245 C180 238.925 184.925 234 191 234 Z" fill="#f5861f" stroke="#0b1a33" stroke-width="4" stroke-miterlimit="10"/>
+    <path id="Audifono_der" data-name="Audifono der" d="M319 234 L321 234 C327.075 234 332 238.925 332 245 L332 271 C332 277.075 327.075 282 321 282 L319 282 C312.925 282 308 277.075 308 271 L308 245 C308 238.925 312.925 234 319 234 Z" fill="#f5861f" stroke="#0b1a33" stroke-width="4" stroke-miterlimit="10"/>
+    <path id="Casco" d="M198 216 C198 158 314 158 314 216 Z" fill="url(#linear-gradient-4)" stroke="#0b1a33" stroke-width="4" stroke-linejoin="round"/>
+    <path id="Cresta_casco" data-name="Cresta casco" d="M254 173 L258 173 C261.314 173 264 175.686 264 179 L264 207 C264 210.314 261.314 213 258 213 L254 213 C250.686 213 248 210.314 248 207 L248 179 C248 175.686 250.686 173 254 173 Z" fill="#ffb860" stroke="#0b1a33" stroke-width="3" stroke-miterlimit="10"/>
+    <path id="Visera_casco" data-name="Visera casco" d="M192 208 L320 208 C324.418 208 328 211.582 328 216 L328 217 C328 221.418 324.418 225 320 225 L192 225 C187.582 225 184 221.418 184 217 L184 216 C184 211.582 187.582 208 192 208 Z" fill="#f5861f" stroke="#0b1a33" stroke-width="4" stroke-miterlimit="10"/>
+    <polygon id="Insignia_engranaje" data-name="Insignia engranaje" points="286,333 289.827,336.761 295.192,336.808 295.239,342.173 299,346 295.239,349.827 295.192,355.192 289.827,355.239 286,359 282.173,355.239 276.808,355.192 276.761,349.827 273,346 276.761,342.173 276.808,336.808 282.173,336.761" fill="#f5861f" stroke="#0b1a33" stroke-width="2" stroke-linejoin="round"/>
+    <circle id="Centro_insignia" data-name="Centro insignia" cx="286" cy="346" r="4" fill="#ffcf8a" stroke="#0b1a33" stroke-width="1.5" stroke-miterlimit="10"/>
+  </g>
+</svg>

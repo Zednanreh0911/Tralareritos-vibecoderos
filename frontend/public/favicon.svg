@@ -1,4 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect x="2" y="2" width="60" height="60" rx="14" fill="#FFC72C" stroke="#17140F" stroke-width="4"/>
-  <text x="32" y="43" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="28" fill="#17140F">IW</text>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="linear-gradient-1" x1="48.902" y1="41.824" x2="79.098" y2="124.785" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5aa8f5"/>
+      <stop offset="1" stop-color="#2f7fd6"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-2" x1="50.271" y1="26.951" x2="77.729" y2="74.509" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffa040"/>
+      <stop offset="1" stop-color="#e8670f"/>
+    </linearGradient>
+  </defs>
+  <title>Favicon</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <path id="Fondo_favicon" data-name="Fondo favicon" d="M28 0 L100 0 C115.464 0 128 12.536 128 28 L128 100 C128 115.464 115.464 128 100 128 L28 128 C12.536 128 0 115.464 0 100 L0 28 C0 12.536 12.536 0 28 0 Z" fill="#132544"/>
+    <circle id="Circulo_favicon" data-name="Circulo favicon" cx="64" cy="64" r="50" fill="#f5861f"/>
+    <path id="Diadema_audifonos" data-name="Diadema audifonos" d="M26.116 89.044 C23.82 44.847 104.18 44.847 101.884 89.044" fill="none" stroke="#1c2a40" stroke-width="9" stroke-linecap="round" stroke-miterlimit="10"/>
+    <circle id="Cabeza" cx="64" cy="83.304" r="34.44" fill="url(#linear-gradient-1)" stroke="#0b1a33" stroke-width="4" stroke-miterlimit="10"/>
+    <ellipse id="Ojo_izq" data-name="Ojo izq" cx="50.798" cy="81.583" rx="9.184" ry="11.48" fill="#ffffff" stroke="#0b1a33" stroke-width="3" stroke-miterlimit="10"/>
+    <ellipse id="Ojo_der" data-name="Ojo der" cx="77.202" cy="81.583" rx="9.184" ry="11.48" fill="#ffffff" stroke="#0b1a33" stroke-width="3" stroke-miterlimit="10"/>
+    <ellipse id="Pupila_izq" data-name="Pupila izq" cx="53.955" cy="83.591" rx="4.879" ry="6.027" fill="#0b1a33"/>
+    <ellipse id="Pupila_der" data-name="Pupila der" cx="74.045" cy="83.591" rx="4.879" ry="6.027" fill="#0b1a33"/>
+    <path id="Brillos_ojos" data-name="Brillos ojos" d="M51.372 78.138 M51.372 80.434 C51.372 81.703 52.4 82.731 53.668 82.731 C54.936 82.731 55.964 81.703 55.964 80.434 C55.964 79.166 54.936 78.138 53.668 78.138 C52.4 78.138 51.372 79.166 51.372 80.434 Z M71.462 78.138 M71.462 80.434 C71.462 81.703 72.49 82.731 73.758 82.731 C75.026 82.731 76.054 81.703 76.054 80.434 C76.054 79.166 75.026 78.138 73.758 78.138 C72.49 78.138 71.462 79.166 71.462 80.434 Z" fill="#ffffff"/>
+    <path id="Pico" d="M55.39 94.784 C61.13 90.958 66.87 90.958 72.61 94.784 C70.697 102.82 67.827 107.221 64 107.986 C60.173 107.221 57.303 102.82 55.39 94.784 Z" fill="#ff9a2e" stroke="#0b1a33" stroke-width="3" stroke-linejoin="round"/>
+    <path id="Mejillas" d="M35.874 98.803 M35.874 98.803 C35.874 100.705 38.187 102.246 41.04 102.246 C43.893 102.246 46.206 100.705 46.206 98.803 C46.206 96.9 43.893 95.358 41.04 95.358 C38.187 95.358 35.874 96.9 35.874 98.803 Z M81.794 98.803 C81.794 100.705 84.107 102.246 86.96 102.246 C89.813 102.246 92.126 100.705 92.126 98.803 C92.126 96.9 89.813 95.358 86.96 95.358 C84.107 95.358 81.794 96.9 81.794 98.803 Z" fill="#ff7a8a" opacity="0.55"/>
+    <path id="Audifono_izq" data-name="Audifono izq" d="M27.264 73.546 L27.264 73.546 C31.068 73.546 34.152 76.63 34.152 80.434 L34.152 94.21 C34.152 98.015 31.068 101.098 27.264 101.098 L27.264 101.098 C23.46 101.098 20.376 98.015 20.376 94.21 L20.376 80.434 C20.376 76.63 23.46 73.546 27.264 73.546 Z" fill="#f5861f" stroke="#0b1a33" stroke-width="4" stroke-miterlimit="10"/>
+    <path id="Audifono_der" data-name="Audifono der" d="M100.736 73.546 L100.736 73.546 C104.54 73.546 107.624 76.63 107.624 80.434 L107.624 94.21 C107.624 98.015 104.54 101.098 100.736 101.098 L100.736 101.098 C96.932 101.098 93.848 98.015 93.848 94.21 L93.848 80.434 C93.848 76.63 96.932 73.546 100.736 73.546 Z" fill="#f5861f" stroke="#0b1a33" stroke-width="4" stroke-miterlimit="10"/>
+    <path id="Casco" d="M30.708 63.214 C30.708 29.923 97.292 29.923 97.292 63.214 Z" fill="url(#linear-gradient-2)" stroke="#0b1a33" stroke-width="4" stroke-linejoin="round"/>
+    <path id="Cresta_casco" data-name="Cresta casco" d="M64 38.532 L64 38.532 C66.536 38.532 68.592 40.588 68.592 43.124 L68.592 56.9 C68.592 59.437 66.536 61.492 64 61.492 L64 61.492 C61.464 61.492 59.408 59.437 59.408 56.9 L59.408 43.124 C59.408 40.588 61.464 38.532 64 38.532 Z" fill="#ffb860" stroke="#0b1a33" stroke-width="3" stroke-miterlimit="10"/>
+    <path id="Visera_casco" data-name="Visera casco" d="M27.551 58.623 L100.449 58.623 C103.144 58.623 105.328 60.807 105.328 63.502 L105.328 63.502 C105.328 66.196 103.144 68.38 100.449 68.38 L27.551 68.38 C24.856 68.38 22.672 66.196 22.672 63.502 L22.672 63.502 C22.672 60.807 24.856 58.623 27.551 58.623 Z" fill="#f5861f" stroke="#0b1a33" stroke-width="4" stroke-miterlimit="10"/>
+  </g>
 </svg>

@@ -1,41 +1,54 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter";
-@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource/archivo-black";
 
 /*
-  Sistema visual "Industrial Week"
-  Industrial (amarillo de seguridad, tinta negra, franjas de precaución)
-  + feria (stickers, tickets, colores de puesto).
+  Sistema visual oficial de Industrial Week (ver logo/manual-de-marca.html y
+  logo/brand-tokens.css). Azul marino de base, naranja casco para acciones,
+  contorno tinta grueso + sombra sólida (botones "físicos"), cuadrícula de plano.
   Fuentes locales (@fontsource) para que funcionen sin internet.
+  Regla de contraste: nunca texto blanco sobre naranja; sobre naranja va tinta.
 */
 @theme {
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Bricolage Grotesque Variable", "Inter Variable", ui-sans-serif, sans-serif;
+  --font-sans: "Inter Variable", "Segoe UI", Roboto, Arial, sans-serif;
+  --font-display: "Archivo Black", "Arial Black", "Helvetica Neue", Arial, sans-serif;
 
-  --color-paper: #f7f2e8;
-  --color-paper-2: #efe6d5;
-  --color-ink: #17140f;
-  --color-ink-soft: #5b5449;
-  --color-ink-mute: #8a8276;
+  /* Azules (estructura, fondos, engranaje) */
+  --color-navy-950: #0a1424;
+  --color-navy-900: #132544;
+  --color-navy-800: #1d3f73;
+  --color-mascot: #2f7fd6;
+  --color-mascot-deep: #2b5ea8;
+  --color-sky: #5aa8f5;
+  --color-sky-soft: #7fb2f0;
 
-  --color-hazard: #ffc72c;
-  --color-hazard-deep: #f2a900;
-  --color-coral: #ff5a36;
-  --color-mint: #2bc48a;
-  --color-grape: #7b61ff;
-  --color-bubble: #ff7ab6;
-  --color-sky: #3bb8f0;
+  /* Naranjas (acento, llamadas a la acción) */
+  --color-helmet: #f5861f;
+  --color-helmet-deep: #e8670f;
+  --color-helmet-light: #ff9a2e;
+  --color-cream: #ffcf8a;
 
-  --color-ok: #138a4b;
+  /* Neutros */
+  --color-ink: #0b1a33;
+  --color-paper: #f5f8fd;
+  --color-line: #d6e2f3;
+  --color-muted: #5b6b85;
+
+  /* Estados (no son de la marca: solo para avisos de stock, errores y éxito) */
+  --color-ok: #127a45;
   --color-ok-bg: #dcf5e6;
-  --color-warn: #a86300;
-  --color-warn-bg: #fff1cc;
-  --color-danger: #d93636;
+  --color-warn: #9a5b00;
+  --color-warn-bg: #fff1d6;
+  --color-danger: #c62f2f;
   --color-danger-bg: #fde2e2;
 
-  --shadow-hard: 4px 4px 0 0 #17140f;
-  --shadow-hard-sm: 2px 2px 0 0 #17140f;
-  --shadow-hard-lg: 6px 6px 0 0 #17140f;
+  --shadow-hard: 4px 4px 0 0 #0b1a33;
+  --shadow-hard-sm: 2px 2px 0 0 #0b1a33;
+  --shadow-hard-lg: 6px 6px 0 0 #0b1a33;
+
+  --radius-brand-sm: 8px;
+  --radius-brand-md: 14px;
+  --radius-brand-lg: 24px;
 }
 
 @layer base {
@@ -44,27 +57,31 @@
   }
   body {
     @apply bg-paper text-ink font-sans antialiased;
-    background-image: radial-gradient(rgb(23 20 15 / 0.09) 1px, transparent 1px);
-    background-size: 22px 22px;
+    /* Cuadrícula de plano técnico */
+    background-image:
+      linear-gradient(rgb(29 63 115 / 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(29 63 115 / 0.07) 1px, transparent 1px);
+    background-size: 28px 28px;
     min-height: 100dvh;
   }
   h1, h2, h3 {
-    @apply font-display tracking-tight;
+    @apply font-display font-normal uppercase;
+    letter-spacing: 0.01em;
   }
   :focus-visible {
-    outline: 3px solid var(--color-grape);
+    outline: 3px solid var(--color-mascot);
     outline-offset: 2px;
   }
 }
 
 @layer components {
   .card {
-    @apply bg-white border-2 border-ink rounded-2xl shadow-hard;
+    @apply bg-white border-2 border-ink rounded-brand-md shadow-hard;
   }
 
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border-2 border-ink px-4 py-2.5
-      font-semibold shadow-hard-sm transition-[transform,box-shadow,background-color] duration-100
+    @apply inline-flex items-center justify-center gap-2 rounded-brand-md border-2 border-ink px-4 py-2.5
+      font-bold shadow-hard-sm transition-[transform,box-shadow,background-color] duration-100
       select-none cursor-pointer;
   }
   .btn:hover:not(:disabled) {
@@ -76,11 +93,16 @@
   .btn:disabled {
     @apply opacity-50 cursor-not-allowed;
   }
+  /* Acción principal: naranja casco con texto tinta */
   .btn-primary {
-    @apply bg-ink text-hazard;
+    @apply bg-helmet text-ink;
   }
-  .btn-hazard {
-    @apply bg-hazard text-ink;
+  .btn-primary:hover:not(:disabled) {
+    @apply bg-helmet-light;
+  }
+  /* Secundario: marino */
+  .btn-navy {
+    @apply bg-navy-900 text-white;
   }
   .btn-ghost {
     @apply bg-white text-ink;
@@ -90,8 +112,8 @@
   }
 
   .input {
-    @apply w-full rounded-xl border-2 border-ink bg-white px-3.5 py-2.5 text-ink
-      placeholder:text-ink-mute outline-none transition-shadow;
+    @apply w-full rounded-brand-md border-2 border-ink bg-white px-3.5 py-2.5 text-ink
+      placeholder:text-muted outline-none transition-shadow;
   }
   .input:focus {
     @apply shadow-hard-sm;
@@ -101,18 +123,31 @@
     @apply mb-1.5 block text-sm font-semibold text-ink;
   }
 
-  /* Etiqueta tipo sticker */
-  .sticker {
+  /* Etiqueta tipo sticker (EN VIVO, TALLER, DÍA 2...) */
+  .tag {
     @apply inline-flex items-center gap-1.5 rounded-full border-2 border-ink px-3 py-1
-      text-sm font-bold shadow-hard-sm whitespace-nowrap;
+      text-xs font-bold uppercase whitespace-nowrap shadow-hard-sm;
+    letter-spacing: 0.08em;
   }
 
-  .hazard-stripes {
-    background: repeating-linear-gradient(
-      -45deg,
-      var(--color-hazard) 0 12px,
-      var(--color-ink) 12px 24px
-    );
+  /* "W E E K": etiquetas con tracking ancho de la marca */
+  .tracking-brand {
+    letter-spacing: 0.35em;
+  }
+
+  /* Franja naranja de acento (degradado oficial) */
+  .accent-bar {
+    background: linear-gradient(135deg, #ff9a2e 0%, #f26a10 100%);
+  }
+
+  /* Fondo marino con cuadrícula clara (paneles oscuros) */
+  .navy-panel {
+    background-color: var(--color-navy-950);
+    background-image:
+      linear-gradient(rgb(127 178 240 / 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(127 178 240 / 0.07) 1px, transparent 1px),
+      linear-gradient(180deg, #132544 0%, #0a1424 100%);
+    background-size: 28px 28px, 28px 28px, 100% 100%;
   }
 }
 

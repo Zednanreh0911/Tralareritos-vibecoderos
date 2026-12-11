@@ -47,15 +47,15 @@ export default function RateConfigPage() {
       />
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="card bg-hazard p-6">
+        <div className="card navy-panel p-6 text-white">
           <p className="flex items-center gap-2 text-sm font-semibold">
-            <Coins size={18} aria-hidden="true" /> Tasa vigente
+            <Coins size={18} className="text-helmet" aria-hidden="true" /> Tasa vigente
           </p>
-          <p className="mt-2 font-display text-5xl font-extrabold tabular-nums sm:text-6xl">
-            {fmtRate(rate)} <span className="text-2xl">Bs/$</span>
+          <p className="mt-2 font-display text-5xl text-helmet tabular-nums sm:text-6xl">
+            {fmtRate(rate)} <span className="text-2xl text-white">Bs/$</span>
           </p>
           {updatedAt && (
-            <p className="mt-2 text-sm text-ink/70">
+            <p className="mt-2 text-sm text-sky-soft">
               Actualizada {new Date(updatedAt).toLocaleString('es-VE', { dateStyle: 'medium', timeStyle: 'short' })}
             </p>
           )}
@@ -67,7 +67,7 @@ export default function RateConfigPage() {
             <input
               id="rate"
               inputMode="decimal"
-              className="input font-display text-xl font-bold tabular-nums"
+              className="input font-display text-xl tabular-nums"
               placeholder="Ej. 53,10"
               value={value}
               onChange={(e) => setValue(e.target.value)}
@@ -83,10 +83,10 @@ export default function RateConfigPage() {
 
           {valid && (
             <div className="mt-5">
-              <p className="mb-2 text-sm font-semibold text-ink-soft">Vista previa</p>
+              <p className="mb-2 text-sm font-semibold text-muted">Vista previa</p>
               <ul className="grid grid-cols-2 gap-2">
                 {PREVIEW_USD.map((c) => (
-                  <li key={c} className="flex justify-between rounded-lg bg-paper px-3 py-2 text-sm tabular-nums">
+                  <li key={c} className="flex justify-between rounded-brand-sm border border-line bg-paper px-3 py-2 text-sm tabular-nums">
                     <span className="font-semibold">${c / 100}</span>
                     <span>{fmtBs(usdToBs(c, previewE4))}</span>
                   </li>
@@ -98,7 +98,7 @@ export default function RateConfigPage() {
           {msg && (
             <p
               role="status"
-              className={`mt-5 flex items-center gap-2 rounded-xl border-2 px-3 py-2.5 text-sm font-semibold ${
+              className={`mt-5 flex items-center gap-2 rounded-brand-md border-2 px-3 py-2.5 text-sm font-semibold ${
                 msg.type === 'ok' ? 'border-ok bg-ok-bg text-ok' : 'border-danger bg-danger-bg text-danger'
               }`}
             >
