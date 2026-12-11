@@ -2,10 +2,13 @@
 import bcrypt from 'bcryptjs';
 import { pool, withTransaction } from '../config/db.js';
 
-const PASSWORD = 'feria123';
+export const PASSWORD = 'feria123';
 
-async function seed() {
-  const hash = await bcrypt.hash(PASSWORD, 10);
+// En tests usamos un costo bajo de bcrypt para que el seed sea rápido.
+const BCRYPT_ROUNDS = process.env.NODE_ENV === 'test' ? 4 : 10;
+
+export async function seedDatabase({ log = console.log } = {}) {
+  const hash = await bcrypt.hash(PASSWORD, BCRYPT_ROUNDS);
 
   await withTransaction(async (db) => {
     await db.query(`TRUNCATE sale_payments, sale_items, sales, products,
@@ -70,15 +73,17 @@ async function seed() {
     }
   });
 
-  console.log('Seed listo. Usuarios (contraseña: %s):', PASSWORD);
-  console.log('  organizador@feria.com  (organizador)');
-  console.log('  arepas@feria.com       (emprendedor · Arepas La Gocha)');
-  console.log('  artesania@feria.com    (emprendedor · Artesanía Andina)');
+  log(`Seed listo. Usuarios (contraseña: ${PASSWORD}):`);
+  log('  organizador@feria.com  (organizador)');
+  log('  arepas@feria.com       (emprendedor · Arepas La Gocha)');
+  log('  artesania@feria.com    (emprendedor · Artesanía Andina)');
 }
 
-seed()
-  .catch((err) => {
-    console.error(err);
-    process.exitCode = 1;
-  })
-  .finally(() => pool.end());
+if (import.meta.main) {
+  seedDatabase()
+    .catch((err) => {
+      console.error(err);
+      process.exitCode = 1;
+    })
+    .finally(() => pool.end());
+}

@@ -5,13 +5,10 @@ import { requireAuth } from '../../middlewares/auth.js';
 import { requireRole } from '../../middlewares/role.js';
 import { AppError } from '../../utils/AppError.js';
 import { parse } from '../../utils/validate.js';
+import { slugify } from '../../utils/slugify.js';
 
 const router = Router();
 router.use(requireAuth, requireRole('organizador'));
-
-const slugify = (s) =>
-  s.normalize('NFD').replace(/[̀-ͯ]/g, '')
-    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
 const STAND_SELECT = `
   SELECT s.id, s.name, s.slug, s.description, s.active, s.created_at,

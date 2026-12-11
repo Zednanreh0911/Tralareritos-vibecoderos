@@ -21,6 +21,19 @@ Usuarios de demo (contraseña `feria123`):
 | arepas@feria.com | emprendedor · Arepas La Gocha |
 | artesania@feria.com | emprendedor · Artesanía Andina |
 
+## Pruebas
+
+```bash
+npm test               # todas las pruebas (node:test + supertest)
+npm run test:coverage  # con reporte de cobertura
+```
+
+- Usan la BD `feria_iw_test` (configurada en `.env.test`), que se crea sola si no existe.
+  Cada archivo la re-siembra, así que **nunca tocan tu BD de desarrollo**.
+- DolarApi se simula (mock de `fetch`): las pruebas no necesitan internet.
+- `test/unit/`: utilidades y middlewares. `test/api/`: cada endpoint (casos felices,
+  validaciones, permisos por rol, 401/403/404/409/502).
+
 ## Convenciones
 
 - Dinero siempre en **centavos enteros** (`price_usd_cents`, `total_bs_cents`).

@@ -6,6 +6,11 @@ const CACHE_MS = 5 * 60 * 1000;
 
 let cache = { at: 0, data: null };
 
+/** Solo para tests. */
+export function clearRateCache() {
+  cache = { at: 0, data: null };
+}
+
 async function fetchJson(url) {
   const res = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
   if (!res.ok) throw new Error(`HTTP ${res.status} en ${url}`);

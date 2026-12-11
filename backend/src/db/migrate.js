@@ -5,7 +5,7 @@ import { pool } from '../config/db.js';
 
 const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'migrations');
 
-async function migrate() {
+export async function runMigrations({ log = console.log } = {}) {
   await pool.query(`CREATE TABLE IF NOT EXISTS schema_migrations (
     name TEXT PRIMARY KEY,
     applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -23,18 +23,22 @@ async function migrate() {
       await client.query(sql);
       await client.query('INSERT INTO schema_migrations (name) VALUES ($1)', [file]);
       await client.query('COMMIT');
-      console.log(`✔ ${file}`);
+      log(`✔ ${file}`);
     } catch (err) {
       await client.query('ROLLBACK');
-      console.error(`✘ ${file}: ${err.message}`);
-      throw err;
+      throw new Error(`✘ ${file}: ${err.message}`, { cause: err });
     } finally {
       client.release();
     }
   }
-  console.log('Migraciones al día.');
+  log('Migraciones al día.');
 }
 
-migrate()
-  .catch(() => (process.exitCode = 1))
-  .finally(() => pool.end());
+if (import.meta.main) {
+  runMigrations()
+    .catch((err) => {
+      console.error(err.message);
+      process.exitCode = 1;
+    })
+    .finally(() => pool.end());
+}
