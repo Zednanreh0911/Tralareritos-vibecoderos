@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { LoaderCircle, Pencil, Plus, Power, RefreshCw, Store, UserRound } from 'lucide-react';
+import { LoaderCircle, Pencil, Plus, Power, QrCode, RefreshCw, Store, UserRound } from 'lucide-react';
 import PageHeader from '../../components/PageHeader.jsx';
 import Notice from '../../components/Notice.jsx';
 import StandFormModal from '../../components/stands/StandFormModal.jsx';
+import StandQrModal from '../../components/qr/StandQrModal.jsx';
 import { standsApi } from '../../api/endpoints.js';
 import { NetworkError } from '../../api/client.js';
 
@@ -14,6 +15,7 @@ export default function StandsPage() {
   const [formKey, setFormKey] = useState(0);
   const [busyId, setBusyId] = useState(null);
   const [notice, setNotice] = useState(null); // { type, title, text }
+  const [qrStand, setQrStand] = useState(null);
 
   const load = useCallback(async () => {
     setError(null);
@@ -159,6 +161,11 @@ export default function StandsPage() {
               </div>
 
               <div className="mt-auto flex flex-wrap justify-end gap-2 border-t border-line pt-3">
+                {s.active && (
+                  <button type="button" className="btn btn-ghost px-3 py-1.5 text-sm" onClick={() => setQrStand(s)}>
+                    <QrCode size={14} /> QR
+                  </button>
+                )}
                 <button type="button" className="btn btn-ghost px-3 py-1.5 text-sm" onClick={() => openForm(s)}>
                   <Pencil size={14} /> Editar
                 </button>
@@ -176,6 +183,8 @@ export default function StandsPage() {
           ))}
         </ul>
       )}
+
+      {qrStand && <StandQrModal stand={qrStand} onClose={() => setQrStand(null)} />}
 
       {editing && (
         <StandFormModal

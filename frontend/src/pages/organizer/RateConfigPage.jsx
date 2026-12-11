@@ -7,7 +7,7 @@ import SuggestedRates from '../../components/rate/SuggestedRates.jsx';
 import { useRate } from '../../context/RateContext.jsx';
 import { fmtRate } from '../../utils/format.js';
 
-const SOURCE_LABEL = { MANUAL: 'cargada a mano', BCV: 'BCV', PARALELO: 'paralelo' };
+const SOURCE_LABEL = { MANUAL: 'cargada a mano', BCV: 'BCV' };
 
 export default function RateConfigPage() {
   const { rate, updatedAt, isToday, source } = useRate();

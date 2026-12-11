@@ -5,8 +5,10 @@ import { settingsApi } from '../../api/endpoints.js';
 import { useRate } from '../../context/RateContext.jsx';
 import { fmtRate } from '../../utils/format.js';
 
-// Botones "Usar BCV" / "Usar paralelo" con las tasas de DolarApi (GET /rate/suggested).
+// Botón "Usar BCV" con la tasa oficial de DolarApi (GET /rate/suggested).
+// Solo se ofrece la BCV: la feria trabaja con la tasa oficial del día (no la paralela).
 // Sin internet en el servidor (502) no se muestra nada: queda solo la tasa manual.
+const ALLOWED_SOURCES = ['BCV'];
 export default function SuggestedRates({ onSaved }) {
   const { updateRateFromSource } = useRate();
   const [rates, setRates] = useState(null);
@@ -17,7 +19,7 @@ export default function SuggestedRates({ onSaved }) {
     let alive = true;
     settingsApi
       .suggestedRates()
-      .then(({ rates: list }) => alive && setRates(list))
+      .then(({ rates: list }) => alive && setRates(list.filter((r) => ALLOWED_SOURCES.includes(r.source))))
       .catch(() => alive && setRates([]));
     return () => {
       alive = false;
@@ -41,7 +43,7 @@ export default function SuggestedRates({ onSaved }) {
 
   return (
     <div>
-      <p className="mb-2 text-sm font-semibold text-muted">O usa una tasa de referencia</p>
+      <p className="mb-2 text-sm font-semibold text-muted">O usa la tasa oficial</p>
       <div className="flex flex-wrap gap-2">
         {rates.map((r) => (
           <button

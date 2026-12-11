@@ -10,6 +10,7 @@ import StandReportPage from './pages/entrepreneur/StandReportPage.jsx';
 import DashboardPage from './pages/organizer/DashboardPage.jsx';
 import StandsPage from './pages/organizer/StandsPage.jsx';
 import RateStatusGate from './components/rate/RateStatusGate.jsx';
+import CatalogPage from './pages/public/CatalogPage.jsx';
 
 function HomeRedirect() {
   const { user } = useAuth();
@@ -23,6 +24,7 @@ export default function App() {
         <BrowserRouter>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/stand/:slug" element={<CatalogPage />} />
 
             <Route element={<ProtectedRoute role="emprendedor" />}>
               <Route path="/pos" element={<PosPage />} />

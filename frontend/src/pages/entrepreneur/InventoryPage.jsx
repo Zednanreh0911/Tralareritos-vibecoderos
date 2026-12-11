@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
-import { Eye, EyeOff, LoaderCircle, Package, Pencil, Plus, RefreshCw, Search } from 'lucide-react';
+import { Eye, EyeOff, LoaderCircle, Package, Pencil, Plus, QrCode, RefreshCw, Search } from 'lucide-react';
 import PageHeader from '../../components/PageHeader.jsx';
 import Notice from '../../components/Notice.jsx';
 import Modal from '../../components/Modal.jsx';
 import StockBadge, { stockLevel } from '../../components/StockBadge.jsx';
 import ProductFormModal from '../../components/inventory/ProductFormModal.jsx';
+import StandQrModal from '../../components/qr/StandQrModal.jsx';
 import { useProducts } from '../../hooks/useProducts.js';
 import { productsApi } from '../../api/endpoints.js';
 import { NetworkError } from '../../api/client.js';
@@ -34,6 +35,7 @@ export default function InventoryPage() {
   const [toHide, setToHide] = useState(null);
   const [busyId, setBusyId] = useState(null);
   const [actionError, setActionError] = useState('');
+  const [showQr, setShowQr] = useState(false);
 
   const active = products.filter((p) => p.active);
   const stats = {
@@ -79,6 +81,11 @@ export default function InventoryPage() {
   return (
     <>
       <PageHeader title="Inventario" subtitle={`Productos y stock de ${user.stand_name}`}>
+        {user.stand_slug && (
+          <button type="button" className="btn btn-ghost" onClick={() => setShowQr(true)}>
+            <QrCode size={18} /> QR del catálogo
+          </button>
+        )}
         <button type="button" className="btn btn-primary" onClick={() => openForm('new')}>
           <Plus size={18} /> Nuevo producto
         </button>
@@ -222,6 +229,10 @@ export default function InventoryPage() {
             ))}
           </ul>
         </div>
+      )}
+
+      {showQr && (
+        <StandQrModal stand={{ name: user.stand_name, slug: user.stand_slug }} onClose={() => setShowQr(false)} />
       )}
 
       {editing && (

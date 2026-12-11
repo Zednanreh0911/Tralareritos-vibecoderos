@@ -1,7 +1,7 @@
 # Avances del Frontend — Feria de la IW
 
 > Registro de lo que se ha desarrollado en `frontend/`, lo pendiente y las decisiones tomadas.
-> Última actualización: 11/12/2026 (F5 Reporte del día del stand, probado con backend real).
+> Última actualización: 11/12/2026 (F2 organizador, F5 reporte del stand y F6 catálogo QR).
 >
 > Documentos relacionados:
 > - `docs/contrato-api.md` — contrato frontend/backend (**v2**; manda sobre todo lo demás).
@@ -14,15 +14,19 @@
 ## ▶️ Retomar aquí (estado al cerrar la sesión del 11/12/2026)
 
 **Rama de trabajo del frontend:** `feat/fe-pos` (ya incluye todo `main` hasta `260ca79`). El backend trabaja en `backend`.
-`main` todavía **no** tiene F3/F4/F5: hay que fusionar `feat/fe-pos` → `main` cuando el equipo lo apruebe.
+`main` todavía **no** tiene F2/F3/F4/F5/F6: hay que fusionar `feat/fe-pos` → `main` cuando el equipo lo apruebe.
 
 **Lo último que se hizo:**
+- **F2 Organizador** terminado: resumen de la feria (`/organizer`) con plan B hasta que exista `/reports/general`, stands (crear con cuenta del emprendedor, editar, activar/desactivar, QR) y aviso "Falta la tasa de hoy". Solo se ofrece la **tasa BCV** (decisión del equipo: no se muestra la paralela). Probado con backend real (20/20).
+- **F6 Catálogo por QR** (`/stand/:slug`, público): precios en $ y en Bs con la tasa BCV del día, se refresca cada minuto, marca agotados y "quedan N", guarda la última copia para verse sin conexión. QR en Inventario ("QR del catálogo") y en cada stand del organizador, con cartel imprimible. **Probado solo con el simulador** (11/11): el backend aún no tiene `GET /api/public/stands/:slug/catalog`.
 - **F5 Reporte del día del stand** (`/reports`) terminado y probado contra el backend real (13/13). Como el backend aún no tiene `GET /api/reports/stand`, el front calcula el resumen con las ventas del día (plan B automático ante el 404); cuando el endpoint exista se usa solo, sin cambios.
 - F3 Inventario y F4 Caja terminados y **probados contra el backend real con PostgreSQL** (18/18 verificaciones OK, sin errores de consola).
 - El backend ya tiene `money.js` idéntico al del front, CRUD de productos y `POST/GET /api/sales`: **coinciden con el front sin cambios**.
 - Se separaron las bases: `feria_iw` (app/demo, en `backend/.env`) y `feria_iw_test` (pruebas, en `backend/.env.test`, se borra en cada `npm test`).
 
-**Siguiente tarea:** F2 resto del organizador (resumen general con `GET /api/reports/general`, stands, tasa manual). El resumen general depende de P4 del backend; se puede avanzar con el simulador o con el mismo plan B (`GET /api/sales` sin `stand_id`).
+**Siguiente tarea:** F8 modo offline (el giro de las 12:30: vender sin internet y sincronizar sin duplicar ni vender dos veces el último producto). Necesita `POST /api/sales/sync` del backend (contrato §7).
+
+**QR desde teléfonos:** con `localhost` el QR no abre en un teléfono. Levantar el front con `npm run dev:red` (expone la IP de la red) y abrir la app con esa IP, o poner `VITE_PUBLIC_URL=http://<ip>:5173` en `frontend/.env.local`. El backend también debe aceptar esa IP en CORS.
 
 **Para el backend (pendiente de su lado / por acordar):** ver la sección "Por acordar con el backend" más abajo.
 
@@ -65,6 +69,19 @@ BASE=http://localhost:5173 API=http://localhost:4000/api node scripts/e2e-report
 
 Registra 2 ventas conocidas por la API y compara la pantalla con los totales esperados. Exige 0 ventas hoy: correr `npm run seed` en `backend/` antes y después.
 
+### Pruebas del organizador y del catálogo
+
+```bash
+cd frontend
+# Simulador en otro puerto (para el aviso de tasa y el catálogo)
+VITE_USE_MOCKS=true npx vite --port 5174 --bypass-lock
+# Organizador contra el backend real (+ simulador); seed antes y después
+MOCK_BASE=http://localhost:5174 node scripts/e2e-organizador.mjs e2e-capturas
+# Catálogo QR (solo simulador hasta que el backend tenga el catálogo público)
+BASE=http://localhost:5174 node scripts/e2e-catalogo.mjs e2e-capturas
+```
+Los scripts nuevos comparten `scripts/lib/browser.mjs` (Chrome headless sin dependencias).
+
 ---
 
 ## Resumen
@@ -74,8 +91,8 @@ Registra 2 ventas conocidas por la API y compara la pantalla con los totales esp
 | **1.** Setup Vite + Tailwind, login, navbar, mocks | ✅ Hecho |
 | Extra: marca oficial de Industrial Week | ✅ Hecho |
 | **2.** Inventario + POS + `PaymentModal` (cobro + vuelto mixto) | ✅ Hecho y probado con el backend real + PostgreSQL |
-| **3.** Reporte del stand + dashboard del organizador | 🟡 Reporte del stand hecho (con plan B hasta P4); dashboard pendiente |
-| **4.** Página QR `/stand/:slug` + alerta de pago móvil repetido | ⏳ Pendiente |
+| **3.** Reporte del stand + dashboard del organizador | ✅ Hecho (con plan B hasta P4) |
+| **4.** Página QR `/stand/:slug` + alerta de pago móvil repetido | 🟡 Catálogo QR hecho (espera P5 del backend); alerta al escribir la referencia pendiente (el duplicado ya se bloquea al confirmar) |
 | **5.** PWA + Dexie + `syncEngine` + UI de conflictos | ⏳ Pendiente |
 
 ---
@@ -92,9 +109,18 @@ Registra 2 ventas conocidas por la API y compara la pantalla con los totales esp
 - [x] Login con redirección por rol (`emprendedor` → `/pos`, `organizador` → `/organizer`) y rutas protegidas por rol.
 - [x] Navbar con tasa del día siempre visible y menú según rol (en móvil, segunda fila).
 
-### F2 (parcial). Organizador
-- [x] Pantalla **Tasa del día**: acepta coma o punto, vista previa de $1/$5/$10/$20 en Bs.
-- [ ] Resumen general, gestión de stands, modal de tasa manual (`/rate/status`).
+### F2. Organizador
+- [x] **Resumen de la feria** (`/organizer`): fecha, totales, dinero por método de toda la feria y tabla por stand (ventas, total, neto por método, conflictos). `getGeneralDayReport` usa `/reports/general` o, con 404, `GET /api/sales` + `GET /api/stands`.
+- [x] **Tasa del día**: formulario compartido (`RateForm`) con vista previa; botón "Usar BCV (oficial)" desde `/rate/suggested` (oculto si el servidor no tiene internet). **Solo BCV**: la tasa paralela no se ofrece.
+- [x] **Aviso "Falta la tasa de hoy"** (`RateStatusGate`): al entrar el organizador se consulta `/rate/status`; si `requires_manual_rate`, modal con el mensaje, la última tasa conocida, carga manual y "Reintentar BCV".
+- [x] **Stands** (`/organizer/stands`): crear con cuenta del emprendedor (nombre, correo, clave), editar, activar/desactivar, QR. Si el backend devuelve `owners: []`, avisa que el stand quedó sin cuenta.
+
+### F6. Catálogo por QR (`/stand/:slug`, sin sesión)
+- [x] Página pública móvil: nombre y descripción del stand, tasa BCV del día, productos con precio en $ y en Bs, "Agotado" y "Quedan N" (≤ 5), búsqueda si hay más de 6.
+- [x] Dinámico: se refresca cada 60 s y al volver a la pestaña, así los Bs siguen la tasa vigente y el stock.
+- [x] Sin conexión muestra la última copia guardada (`localStorage`) con aviso.
+- [x] `StandQrModal`: QR generado en el navegador (librería `qrcode`, funciona sin internet), copiar enlace, abrir e imprimir cartel. Avisa si el enlace usa `localhost`.
+- [x] Enlace configurable con `VITE_PUBLIC_URL`; `npm run dev:red` para exponer el front en la red local.
 
 ### F3. Inventario (`/inventory`)
 - [x] Resumen: productos activos, unidades, por agotarse (1–5), agotados.
@@ -141,13 +167,14 @@ Registra 2 ventas conocidas por la API y compara la pantalla con los totales esp
 ## Por acordar con el backend
 
 - **Tolerancia del cuadre con tasas altas.** `TOLERANCE_BS_CENTS = 100` (Bs 1,00) se pensó con tasa ~52. Con la tasa real (~939 Bs/$) un centavo de dólar vale Bs 9,39, así que un pago en $ redondeado al centavo puede quedar hasta ~Bs 4,70 por encima o por debajo y no cuadra: la caja obliga a completar esos bolívares con otra línea. El frontend ya redondea lo mejor posible (ej. vuelto de $2,00 y no $1,99), pero para pagos mixtos conviene que la tolerancia sea **medio centavo de dólar en Bs**: `max(100, ceil(usdToBs(1, rateE4) / 2))`. Es un cambio a `money.js` y debe hacerse en los dos lados a la vez.
-- Crear la cuenta del emprendedor desde `POST /api/stands` (ver contrato §5.4).
+- **Crear la cuenta del emprendedor desde `POST /api/stands`** (contrato §5.4): hoy el backend ignora `entrepreneur` y el stand queda sin dueño. El front ya lo envía y lo muestra. Si prefieren otro endpoint para crear usuarios, avisar.
 - Detalle menor: el mensaje de `DUPLICATE_PAGO_MOVIL` del backend no incluye la hora de la venta original (`details.used_at` sí viene); el front lo muestra igual.
 
 ### Lo que el frontend necesita del backend, en orden
-1. **P4 Reportes:** `GET /api/reports/stand` y `GET /api/reports/general` (F5 y dashboard del organizador).
-2. **P5 Catálogo público + `GET /api/payments/check-reference`** (F6–F7).
-3. **P6 Sync offline** `POST /api/sales/sync` (F8).
+1. **P6 Sync offline** `POST /api/sales/sync` (F8, el giro de las 12:30). Es lo más urgente.
+2. **P5 Catálogo público** `GET /api/public/stands/:slug/catalog` (el QR ya está listo en el front) y `GET /api/payments/check-reference` (F7).
+3. `entrepreneur` en `POST /api/stands`.
+4. **P4 Reportes:** `GET /api/reports/stand` y `GET /api/reports/general`. El front ya funciona sin ellos (plan B), así que es lo menos urgente.
 
 ---
 
@@ -168,9 +195,8 @@ Usuarios (clave `feria123`): `organizador@feria.com`, `arepas@feria.com`, `artes
 
 ## Siguientes pasos
 
-1. **F2** Resto del organizador: resumen general, stands y modal de tasa manual (`/rate/status`).
-2. **F6–F7** Catálogo QR público y alerta de pago móvil repetido al escribir la referencia.
-3. **F8** Modo offline (PWA + IndexedDB + sincronización).
+1. **F8** Modo offline (PWA + IndexedDB + sincronización): el giro de las 12:30.
+2. **F7** Alerta de pago móvil repetido al escribir la referencia (`/payments/check-reference`).
 
 ---
 
@@ -185,3 +211,4 @@ Usuarios (clave `feria123`): `organizador@feria.com`, `arepas@feria.com`, `artes
 | 11/12/2026 | `df9820c` | F3 Inventario + F4 Caja (rama `feat/fe-pos`); logo sin lema en la barra |
 | 11/12/2026 | — | F3/F4 probados con backend real y PostgreSQL; script e2e en `frontend/scripts/` |
 | 11/12/2026 | — | F5 Reporte del día del stand, con plan B hasta que exista `/reports/stand` |
+| 11/12/2026 | — | F2 panel del organizador (solo tasa BCV) y F6 catálogo por QR |

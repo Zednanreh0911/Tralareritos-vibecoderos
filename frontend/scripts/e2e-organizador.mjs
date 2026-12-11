@@ -87,6 +87,7 @@ await shot('o01-resumen');
 await b.goto(BASE + '/organizer/rate');
 await sleep(800);
 await expect('Ofrece tasa BCV de referencia (backend con internet)', has('Usar BCV'));
+await expect('No ofrece la tasa paralela (solo BCV)', `!${has('Paralelo')}`);
 await step(`__type(document.querySelector('#rate-input'), ${JSON.stringify(rateApplied.replace('.', ','))})`);
 await expect('Vista previa de la tasa', has('Vista previa'));
 await step(`__click('Guardar tasa')`, 1000);
@@ -112,7 +113,7 @@ await expect(
   ownerCreated ? 'Cuenta del emprendedor creada' : 'Avisa que el backend aún no crea la cuenta del emprendedor',
   ownerCreated ? has('creado') : has('sin cuenta de emprendedor'),
 );
-await step(`${card('Dulces de la Abuela')}.querySelector('button').click()`);
+await step(`__btn('Editar', ${card('Dulces de la Abuela')}).click()`);
 await step(`__type(document.querySelector('#s-desc'), 'Postres caseros tachirenses')`);
 await step(`__click('Guardar cambios')`, 1000);
 await expect('Stand editado', has('Postres caseros tachirenses'));
