@@ -61,7 +61,12 @@ export default function LoginPage() {
     <div className="grid min-h-dvh lg:grid-cols-[1.15fr_1fr]">
       {/* Panel de bienvenida */}
       <section className="navy-panel relative flex flex-col overflow-hidden px-6 pt-6 pb-10 sm:px-10 lg:py-10">
-        <Logo className="h-20 w-auto self-start sm:h-24" />
+        <div className="self-start">
+          <Logo className="h-20 w-auto sm:h-24" />
+          <p className="mt-1 text-[11px] font-semibold text-sky-soft tracking-brand sm:text-xs">
+            INGENIERÍA · INNOVACIÓN · INDUSTRIA
+          </p>
+        </div>
 
         <div className="mt-8 lg:my-auto">
           <p className="tag mb-5 bg-helmet text-ink">
@@ -89,9 +94,6 @@ export default function LoginPage() {
           </ul>
         </div>
 
-        <p className="mt-10 hidden text-xs font-semibold text-sky-soft/70 tracking-brand lg:block">
-          INGENIERÍA · INNOVACIÓN · INDUSTRIA
-        </p>
         <div className="accent-bar absolute inset-x-0 bottom-0 h-1.5" aria-hidden="true" />
       </section>
 
