@@ -203,6 +203,7 @@ describe('Ventas (/api/sales)', () => {
               currency: 'BS',
               amount_cents: bsLlavero,
               reference_code: '123456',
+              bank_code: '0134',
             },
           ],
         });
@@ -276,9 +277,42 @@ describe('Ventas (/api/sales)', () => {
           rate_applied: RATE_STR,
           sold_at: '2026-12-11T15:30:00.000Z',
           items: [{ product_id: arepaQueso.id, quantity: 1, unit_price_usd_cents: arepaQueso.price_usd_cents }],
-          payments: [{ direction: 'IN', method: 'PAGO_MOVIL', currency: 'BS', amount_cents: 1000 }],
+          payments: [{ direction: 'IN', method: 'PAGO_MOVIL', currency: 'BS', amount_cents: 1000, bank_code: '0102' }],
         });
       assertError(missingRef, 400, 'VALIDATION_ERROR');
+
+      const missingBank = await api()
+        .post('/api/sales')
+        .set(bearer(arepasToken))
+        .send({
+          client_sale_id: crypto.randomUUID(),
+          rate_applied: RATE_STR,
+          sold_at: '2026-12-11T15:30:00.000Z',
+          items: [{ product_id: arepaQueso.id, quantity: 1, unit_price_usd_cents: arepaQueso.price_usd_cents }],
+          payments: [{ direction: 'IN', method: 'PAGO_MOVIL', currency: 'BS', amount_cents: 1000, reference_code: '987654' }],
+        });
+      assertError(missingBank, 400, 'VALIDATION_ERROR');
+
+      const invalidBank = await api()
+        .post('/api/sales')
+        .set(bearer(arepasToken))
+        .send({
+          client_sale_id: crypto.randomUUID(),
+          rate_applied: RATE_STR,
+          sold_at: '2026-12-11T15:30:00.000Z',
+          items: [{ product_id: arepaQueso.id, quantity: 1, unit_price_usd_cents: arepaQueso.price_usd_cents }],
+          payments: [{ direction: 'IN', method: 'PAGO_MOVIL', currency: 'BS', amount_cents: 1000, reference_code: '987654', bank_code: '9999' }],
+        });
+      assertError(invalidBank, 400, 'VALIDATION_ERROR');
+    });
+  });
+
+  describe('GET /api/payments/banks', () => {
+    it('es público y devuelve la lista oficial de bancos nacionales', async () => {
+      const res = await api().get('/api/payments/banks');
+      assert.equal(res.status, 200);
+      assert.equal(res.body.banks.length, 27);
+      assert.deepEqual(res.body.banks[0], { code: '0102', name: 'Banco de Venezuela' });
     });
   });
 

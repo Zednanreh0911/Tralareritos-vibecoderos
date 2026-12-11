@@ -7,6 +7,7 @@ import settingsRoutes from './modules/settings/settings.routes.js';
 import standsRoutes from './modules/stands/stands.routes.js';
 import productsRoutes from './modules/products/products.routes.js';
 import salesRoutes from './modules/sales/sales.routes.js';
+import paymentsRoutes from './modules/payments/payments.routes.js';
 
 export const app = express();
 
@@ -19,6 +20,7 @@ app.use('/api/settings', settingsRoutes);
 app.use('/api/stands', standsRoutes);
 app.use('/api/products', productsRoutes);
 app.use('/api/sales', salesRoutes);
+app.use('/api/payments', paymentsRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

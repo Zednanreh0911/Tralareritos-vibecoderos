@@ -12,6 +12,7 @@ import {
   computeTotals,
   checkPayments,
 } from '../../utils/money.js';
+import { isValidBankCode } from '../../utils/banks.js';
 
 const router = Router();
 router.use(requireAuth);
@@ -28,7 +29,7 @@ const paymentSchema = z.object({
   currency: z.enum(['USD', 'BS']),
   amount_cents: z.number().int().positive(),
   reference_code: z.string().trim().nullish(),
-  bank_code: z.string().trim().regex(/^\d{4}$/, 'Código de banco debe tener 4 dígitos').nullish(),
+  bank_code: z.string().trim().nullish(),
 }).superRefine((p, ctx) => {
   if (METHOD_CURRENCY[p.method] !== p.currency) {
     ctx.addIssue({
@@ -37,12 +38,26 @@ const paymentSchema = z.object({
       message: `${p.method} requiere moneda ${METHOD_CURRENCY[p.method]}`,
     });
   }
+  if (p.bank_code != null && p.bank_code !== '' && !isValidBankCode(p.bank_code)) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['bank_code'],
+      message: 'Código de banco nacional no válido',
+    });
+  }
   if (p.method === 'PAGO_MOVIL' && p.direction === 'IN') {
     if (!p.reference_code || !/^\d{4,20}$/.test(p.reference_code)) {
       ctx.addIssue({
         code: 'custom',
         path: ['reference_code'],
         message: 'Referencia de pago móvil obligatoria (4 a 20 dígitos)',
+      });
+    }
+    if (!p.bank_code || !isValidBankCode(p.bank_code)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['bank_code'],
+        message: 'Código de banco obligatorio para Pago Móvil',
       });
     }
   }
