@@ -1,7 +1,7 @@
 # Avances del Frontend — Feria de la IW
 
 > Registro de lo que se ha desarrollado en `frontend/`, lo pendiente y las decisiones tomadas.
-> Última actualización: 11/12/2026.
+> Última actualización: 11/12/2026 (fin de sesión: F3 + F4 probados con backend real).
 >
 > Documentos relacionados:
 > - `docs/contrato-api.md` — contrato frontend/backend (**v2**; manda sobre todo lo demás).
@@ -11,32 +11,49 @@
 
 ---
 
-## ⚠️ Para el backend: lee esto primero
+## ▶️ Retomar aquí (estado al cerrar la sesión del 11/12/2026)
 
-El **contrato pasó a v2** y ahora **describe lo que el backend ya hace** (`main` @ `3472d95`).
-El frontend ya está adaptado a ese formato. Por eso, de la lista
-*"Diferencias pendientes con docs/contrato-api.md"* de `docs/backend-avances.md`:
+**Rama de trabajo del frontend:** `feat/fe-pos` (ya incluye todo `main` hasta `260ca79`). El backend trabaja en `backend`.
+`main` todavía **no** tiene F3/F4: hay que fusionar `feat/fe-pos` → `main` cuando el equipo lo apruebe.
 
-**Ya NO hay que hacer** (el contrato v2 acepta lo que existe; cambiarlo rompería el frontend):
+**Lo último que se hizo:**
+- F3 Inventario y F4 Caja terminados y **probados contra el backend real con PostgreSQL** (18/18 verificaciones OK, sin errores de consola).
+- El backend ya tiene `money.js` idéntico al del front, CRUD de productos y `POST/GET /api/sales`: **coinciden con el front sin cambios**.
+- Se separaron las bases: `feria_iw` (app/demo, en `backend/.env`) y `feria_iw_test` (pruebas, en `backend/.env.test`, se borra en cada `npm test`).
 
-| Item de `backend-avances.md` | Queda así (v2) |
-| :--- | :--- |
-| `GET /api/health`: `time` → `server_time` | Se queda `time` |
-| Tasa como string, `updated_by_name`, `PUT` responde `200` | Tasa **número**, `updated_by`, `PUT` responde `201`, con `source` / `rate_date` / `is_today` |
-| Errores de validación en `details.issues` | `details` sigue siendo la lista `[{ path, message }]` |
-| Token vencido → `TOKEN_EXPIRED` | Se queda `UNAUTHORIZED` |
-| Error 500 → `INTERNAL_ERROR` | Se queda `INTERNAL` |
-| Stands: `entrepreneur` en lugar de `owners` | Se queda `owners: []` |
-| Slug repetido con código del contrato | Se queda `DUPLICATE_SLUG` |
-| Seed `emprendedor1@` / `dulces-maria` / `"52.5000"` | Se queda el seed actual (`arepas@`, `artesania@`, `939.3233`); el simulador del frontend usa el mismo |
-| Agregar al contrato `/rate/status`, `/rate/suggested`, `PUT` con `source`, `PATCH /stands/:id`, `BAD_JSON`, `DUPLICATE`, `RATE_PROVIDER_UNAVAILABLE` | Ya están en la v2 |
+**Siguiente tarea:** F5 Reporte del día del stand (`/reports`). Ya se puede listar con `GET /api/sales?date=`; los totales por método esperan `GET /api/reports/stand` (P4 del backend).
 
-**Sí queda pendiente:**
-1. **Copiar `utils/money.js`** tal cual desde `docs/contrato-api.md` §2 (el frontend ya lo usa; ambos lados deben calcular igual). Es necesario para `POST /api/sales`.
-2. **Por acordar:** que `POST /api/stands` pueda crear la cuenta del emprendedor (`entrepreneur: { name, email, password }`). Hoy no hay forma de crear desde la app el usuario dueño de un stand nuevo. Marcado como pendiente en el contrato §5.4.
-3. Seguir con **P2 Productos** y **P3 Ventas** según el contrato (§5.5 y §5.6): es lo que el frontend necesita para la caja.
+**Para el backend (pendiente de su lado / por acordar):** ver la sección "Por acordar con el backend" más abajo.
 
-Nota: el frontend manda `rate_applied` como **string** (`"939.3233"`). El backend debe aceptarlo como string o número al validar que exista en `exchange_rates`.
+### Cómo levantar todo con PostgreSQL (máquina de desarrollo)
+
+```bash
+# 1. Backend (http://localhost:4000/api) — backend/.env apunta a feria_iw (tiene la clave, no se sube)
+cd backend
+npm install
+npm run db:setup     # solo la primera vez, o para dejar la base con los datos iniciales
+npm start            # o npm run dev
+
+# 2. Frontend (http://localhost:5173)
+cd frontend
+npm install
+npm run dev
+```
+
+- `frontend/.env.local` (ignorado por Git) contiene `VITE_USE_MOCKS=false` y `VITE_API_URL=http://localhost:4000/api`. **Bórralo** para volver al servidor simulado.
+- Pruebas del backend con clave de PostgreSQL: `PGPASSWORD=<clave> npm test` (nunca escribir la clave en `.env.test`).
+- `npm run seed` en `backend/` **borra todo** y deja solo los datos iniciales (útil antes de una demo).
+
+### Prueba de punta a punta de la caja
+
+`frontend/scripts/e2e-caja.mjs` maneja Chrome headless sin dependencias (Node 22+):
+
+```bash
+cd frontend
+BASE=http://localhost:5173 node scripts/e2e-caja.mjs e2e-capturas
+```
+
+⚠️ Crea 2 ventas y el producto "Dona glaseada" **de verdad** en el backend al que apunte el front, y espera los datos del seed (pastelito con stock 1). Correr `npm run seed` antes y después si se usa con `feria_iw`.
 
 ---
 
@@ -46,7 +63,7 @@ Nota: el frontend manda `rate_applied` como **string** (`"939.3233"`). El backen
 | :--- | :--- |
 | **1.** Setup Vite + Tailwind, login, navbar, mocks | ✅ Hecho |
 | Extra: marca oficial de Industrial Week | ✅ Hecho |
-| **2.** Inventario + POS + `PaymentModal` (cobro + vuelto mixto) | ✅ Hecho (con el simulador; falta probar con el backend real) |
+| **2.** Inventario + POS + `PaymentModal` (cobro + vuelto mixto) | ✅ Hecho y probado con el backend real + PostgreSQL |
 | **3.** Reporte del stand + dashboard del organizador | ⏳ Pendiente |
 | **4.** Página QR `/stand/:slug` + alerta de pago móvil repetido | ⏳ Pendiente |
 | **5.** PWA + Dexie + `syncEngine` + UI de conflictos | ⏳ Pendiente |
@@ -87,12 +104,12 @@ Nota: el frontend manda `rate_applied` como **string** (`"939.3233"`). El backen
   - "Confirmar venta" solo con el cuadre de `checkPayments` (misma tolerancia que el backend).
   - Errores: `DUPLICATE_PAGO_MOVIL` marca la referencia; `STOCK_INSUFICIENTE` / `PRICE_CHANGED` recargan productos; sin conexión permite reintentar sin duplicar.
 - [x] Toda venta pasa por `src/services/sales.js` (`saveSale`), donde se conectará el modo offline (F8).
-- [x] Probado de punta a punta en Chrome (18 verificaciones): carrito, $10 con vuelto $1,50, pago mixto Bs + Pago Móvil, referencia repetida bloqueada, último producto agotado, inventario.
+- [x] Probado de punta a punta en Chrome (18 verificaciones) con el simulador **y con el backend real + PostgreSQL**: carrito, $10 con vuelto $1,50, pago mixto Bs + Pago Móvil, referencia repetida bloqueada, último producto agotado, inventario. Script: `frontend/scripts/e2e-caja.mjs`.
 
 ### Servidor simulado (`src/api/mock/`)
 - [x] Imita al backend según el contrato v2 para trabajar sin él: login, tasa, stands, productos, **ventas completas** (idempotencia, `PRICE_CHANGED`, cuadre con `checkPayments`, pago móvil repetido, stock), historial, reportes, catálogo público.
 - [x] Mismos datos que `backend/src/db/seed.js`. Se guarda en `localStorage` (`iw.mockdb.v2`).
-- [x] Con `VITE_USE_MOCKS=false` en `frontend/.env` se usa el backend real (`VITE_API_URL`, por defecto `http://localhost:4000/api`).
+- [x] Con `VITE_USE_MOCKS=false` en `frontend/.env.local` se usa el backend real (`VITE_API_URL`, por defecto `http://localhost:4000/api`).
 
 ### Marca
 - [x] Logo horizontal, mascota y favicons oficiales en `frontend/public/` (copiados de `/logo`, que no se sube a GitHub).
@@ -105,6 +122,12 @@ Nota: el frontend manda `rate_applied` como **string** (`"939.3233"`). El backen
 
 - **Tolerancia del cuadre con tasas altas.** `TOLERANCE_BS_CENTS = 100` (Bs 1,00) se pensó con tasa ~52. Con la tasa real (~939 Bs/$) un centavo de dólar vale Bs 9,39, así que un pago en $ redondeado al centavo puede quedar hasta ~Bs 4,70 por encima o por debajo y no cuadra: la caja obliga a completar esos bolívares con otra línea. El frontend ya redondea lo mejor posible (ej. vuelto de $2,00 y no $1,99), pero para pagos mixtos conviene que la tolerancia sea **medio centavo de dólar en Bs**: `max(100, ceil(usdToBs(1, rateE4) / 2))`. Es un cambio a `money.js` y debe hacerse en los dos lados a la vez.
 - Crear la cuenta del emprendedor desde `POST /api/stands` (ver contrato §5.4).
+- Detalle menor: el mensaje de `DUPLICATE_PAGO_MOVIL` del backend no incluye la hora de la venta original (`details.used_at` sí viene); el front lo muestra igual.
+
+### Lo que el frontend necesita del backend, en orden
+1. **P4 Reportes:** `GET /api/reports/stand` y `GET /api/reports/general` (F5 y dashboard del organizador).
+2. **P5 Catálogo público + `GET /api/payments/check-reference`** (F6–F7).
+3. **P6 Sync offline** `POST /api/sales/sync` (F8).
 
 ---
 
@@ -113,8 +136,10 @@ Nota: el frontend manda `rate_applied` como **string** (`"939.3233"`). El backen
 ```bash
 cd frontend
 npm install
-npm run dev            # http://localhost:5173 (modo demo con datos simulados)
+npm run dev            # http://localhost:5173
 ```
+
+Sin `frontend/.env.local` usa el servidor simulado; con él, el backend real (ver "Retomar aquí").
 
 Usuarios (clave `feria123`): `organizador@feria.com`, `arepas@feria.com`, `artesania@feria.com`
 (en modo demo hay botones de acceso rápido en el login).
@@ -123,7 +148,7 @@ Usuarios (clave `feria123`): `organizador@feria.com`, `arepas@feria.com`, `artes
 
 ## Siguientes pasos
 
-1. **F5** Reporte del día del stand (`/reports`).
+1. **F5** Reporte del día del stand (`/reports`): ventas del día con `GET /api/sales?date=`, totales por método cuando exista `/reports/stand`.
 2. **F2** Resto del organizador: resumen general, stands y modal de tasa manual (`/rate/status`).
 3. **F6–F7** Catálogo QR público y alerta de pago móvil repetido al escribir la referencia.
 4. **F8** Modo offline (PWA + IndexedDB + sincronización).
@@ -138,3 +163,5 @@ Usuarios (clave `feria123`): `organizador@feria.com`, `arepas@feria.com`, `artes
 | 11/12/2026 | `2bb06fd` | Base del frontend, login por rol, navbar, tasa del día, servidor simulado |
 | 11/12/2026 | `2c23273` | Contrato v2 alineado con el backend |
 | 11/12/2026 | `aea5608` | Marca oficial de Industrial Week |
+| 11/12/2026 | `df9820c` | F3 Inventario + F4 Caja (rama `feat/fe-pos`); logo sin lema en la barra |
+| 11/12/2026 | — | F3/F4 probados con backend real y PostgreSQL; script e2e en `frontend/scripts/` |
