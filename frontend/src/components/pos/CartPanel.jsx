@@ -23,7 +23,7 @@ export default function CartPanel({ lines, totals, canCharge, onInc, onDec, onRe
       ) : (
         <ul className="max-h-[45dvh] divide-y divide-line overflow-y-auto lg:max-h-[calc(100dvh-24rem)]">
           {lines.map(({ product, quantity }) => (
-            <li key={product.id} className="flex items-center gap-3 px-4 py-2.5">
+            <li key={product.id} className="anim-slide-in flex items-center gap-3 px-4 py-2.5">
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">{product.name}</p>
                 <p className="text-xs text-muted tabular-nums">{fmtUsd(product.price_usd_cents)} c/u</p>
@@ -37,7 +37,7 @@ export default function CartPanel({ lines, totals, canCharge, onInc, onDec, onRe
                 >
                   {quantity === 1 ? <Trash2 size={15} /> : <Minus size={15} />}
                 </button>
-                <span className="w-8 text-center font-display tabular-nums" aria-live="polite">{quantity}</span>
+                <span key={quantity} className="anim-bump w-8 text-center font-display tabular-nums" aria-live="polite">{quantity}</span>
                 <button
                   type="button"
                   onClick={() => onInc(product.id)}
@@ -57,12 +57,12 @@ export default function CartPanel({ lines, totals, canCharge, onInc, onDec, onRe
       <div className="mt-auto border-t-2 border-ink px-4 py-4">
         <div className="flex items-end justify-between">
           <span className="text-sm font-semibold text-muted">Total</span>
-          <span className="font-display text-3xl tabular-nums">{fmtUsd(totals.total_usd_cents)}</span>
+          <span key={totals.total_usd_cents} className="anim-bump origin-right font-display text-3xl tabular-nums">{fmtUsd(totals.total_usd_cents)}</span>
         </div>
         <p className="text-right text-muted tabular-nums">{totals.total_bs_cents != null ? fmtBs(totals.total_bs_cents) : '—'}</p>
         <button
           type="button"
-          className="btn btn-primary mt-3 w-full py-3.5 text-lg"
+          className="btn btn-primary btn-shine mt-3 w-full py-3.5 text-lg"
           onClick={onCharge}
           disabled={!canCharge}
         >

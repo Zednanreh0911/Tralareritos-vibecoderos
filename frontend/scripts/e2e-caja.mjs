@@ -83,7 +83,9 @@ await evaluate('localStorage.clear()');
 await goto(BASE + '/login');
 await step(`__type(document.querySelector('#email'), 'arepas@feria.com'); __type(document.querySelector('#password'), 'feria123')`);
 await step(`__click('Entrar')`);
-await sleep(800);
+// El login tiene un telón animado antes de navegar: esperar a la caja con productos
+for (let i = 0; i < 40 && !(await evaluate(`location.pathname === '/pos' && !!document.querySelector('[aria-label^="Arepa de queso"]')`)); i++) await sleep(150);
+await sleep(300);
 await expect('Entra a /pos como emprendedor', `location.pathname === '/pos'`);
 await shot('01-caja');
 

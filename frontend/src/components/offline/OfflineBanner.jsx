@@ -6,7 +6,8 @@ export default function OfflineBanner() {
   const { online, enabled, pending, openPanel } = useNetwork();
   if (online) return null;
   return (
-    <div role="status" className="bg-helmet text-ink">
+    <div role="status" className="anim-fade bg-helmet text-ink">
+      <div className="hazard-tape h-1.5" aria-hidden="true" />
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-sm font-semibold">
         <CloudOff size={18} aria-hidden="true" />
         <span className="font-display uppercase">Modo sin conexión</span>

@@ -6,7 +6,7 @@ import { METHODS, METHOD_ORDER } from '../../utils/paymentMethods.js';
 export function Stat({ label, value, tone, small }) {
   const color = tone === 'warn' ? 'text-warn' : 'text-ink';
   return (
-    <div className="card px-4 py-3">
+    <div className="card px-4 py-3 transition-[transform,box-shadow] duration-150 hover:-translate-x-px hover:-translate-y-0.5 hover:shadow-hard-lg">
       <p className="text-xs font-semibold text-muted">{label}</p>
       <p className={`font-display tabular-nums ${small ? 'whitespace-nowrap text-lg sm:text-2xl' : 'text-3xl'} ${color}`}>{value}</p>
     </div>
@@ -40,7 +40,7 @@ export function CashClosing({ byMethod, title = 'Cierre de caja', hint = 'Lo que
     <section className="mb-6" aria-labelledby="cierre-caja">
       <h2 id="cierre-caja" className="mb-1 text-xl">{title}</h2>
       <p className="mb-3 text-sm text-muted">{hint}</p>
-      <div className="grid gap-3 md:grid-cols-3">
+      <div className="stagger grid gap-3 md:grid-cols-3">
         {METHOD_ORDER.map((m) => (
           <MethodCard key={m} method={m} totals={byMethod[m]} />
         ))}

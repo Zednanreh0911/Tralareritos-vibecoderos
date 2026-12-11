@@ -83,7 +83,10 @@ export async function openBrowser({ out, port = 9335, width = 1440, height = 100
       await evaluate('localStorage.clear()');
       await this.goto(base + '/login');
       await this.step(`__type(document.querySelector('#email'), ${JSON.stringify(email)}); __type(document.querySelector('#password'), 'feria123')`);
-      await this.step(`[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Entrar').click()`, 1200);
+      await this.step(`[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Entrar').click()`, 300);
+      // El login tiene un telón animado antes de navegar: esperar a salir de /login
+      for (let i = 0; i < 40 && (await evaluate('location.pathname')) === '/login'; i++) await sleep(150);
+      await sleep(900);
     },
     close() {
       console.log('\n' + results.join('\n'));

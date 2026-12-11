@@ -151,9 +151,225 @@
   }
 }
 
+/* ------------------------------------------------------------------
+   Animaciones (solo CSS: no pesan y funcionan sin internet).
+   Retraso por elemento con style={{ '--d': '120ms' }}.
+   Solo opacity/transform: nada de "fill forwards" con transform en
+   contenedores, para no romper barras position: fixed.
+------------------------------------------------------------------- */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes pop {
+  0% { opacity: 0; transform: scale(0.5) rotate(-6deg); }
+  65% { opacity: 1; transform: scale(1.08) rotate(2deg); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes reveal-line {
+  from { transform: translateY(110%); }
+  to { transform: none; }
+}
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-14px) rotate(-2deg); }
+}
+@keyframes float-tag {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-5px) rotate(var(--tilt, 1deg)); }
+}
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0deg) scale(1.06); }
+  25% { transform: rotate(-5deg) scale(1.06); }
+  75% { transform: rotate(5deg) scale(1.06); }
+}
+@keyframes hazard {
+  to { background-position: 56px 0; }
+}
+@keyframes shake {
+  0%, 100% { transform: none; }
+  20%, 60% { transform: translateX(-7px); }
+  40%, 80% { transform: translateX(7px); }
+}
+@keyframes card-in {
+  from { opacity: 0; transform: translate(40px, 10px) rotate(1.5deg); box-shadow: 0 0 0 0 #0b1a33; }
+  60% { opacity: 1; box-shadow: 0 0 0 0 #0b1a33; }
+  to { opacity: 1; transform: none; box-shadow: 6px 6px 0 0 #0b1a33; }
+}
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+@keyframes modal-pop {
+  from { opacity: 0; transform: translateY(18px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes stamp {
+  0% { opacity: 0; transform: scale(2.4) rotate(-18deg); }
+  60% { opacity: 1; transform: scale(0.9) rotate(4deg); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes ring {
+  from { opacity: 0.7; transform: scale(1); }
+  to { opacity: 0; transform: scale(2.1); }
+}
+@keyframes confetti {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+  100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--r)); }
+}
+@keyframes bump {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+@keyframes shine {
+  from { transform: translateX(-120%) skewX(-20deg); }
+  to { transform: translateX(260%) skewX(-20deg); }
+}
+@keyframes underline-in {
+  from { background-size: 0% 0.22em; }
+  to { background-size: 100% 0.22em; }
+}
+@keyframes wipe-in {
+  from { clip-path: circle(0% at var(--wx, 75%) var(--wy, 60%)); }
+  to { clip-path: circle(150% at var(--wx, 75%) var(--wy, 60%)); }
+}
+@keyframes slide-in {
+  from { opacity: 0; transform: translateX(-12px); }
+  to { opacity: 1; transform: none; }
+}
+
+@layer utilities {
+  .anim-rise { animation: rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0ms) backwards; }
+  .anim-fade { animation: fade 0.35s ease-out var(--d, 0ms) backwards; }
+  .anim-pop { animation: pop 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) var(--d, 0ms) backwards; }
+  .anim-shake { animation: shake 0.42s ease-in-out; }
+  .anim-bump { animation: bump 0.3s ease-out; }
+  .anim-slide-in { animation: slide-in 0.3s ease-out backwards; }
+  .anim-stamp { animation: stamp 0.55s cubic-bezier(0.3, 1.3, 0.5, 1) 0.1s backwards; }
+  .anim-card-in { animation: card-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.25s backwards; }
+  .anim-spin-slow { animation: spin-slow var(--spin, 40s) linear infinite; }
+  .anim-spin-slow-rev { animation: spin-slow var(--spin, 40s) linear infinite reverse; }
+  .anim-bob { animation: bob 5s ease-in-out infinite; }
+
+  /* Hijos que entran uno tras otro (listas, grillas, tarjetas) */
+  .stagger > * { animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .stagger > :nth-child(2) { animation-delay: 40ms; }
+  .stagger > :nth-child(3) { animation-delay: 80ms; }
+  .stagger > :nth-child(4) { animation-delay: 120ms; }
+  .stagger > :nth-child(5) { animation-delay: 160ms; }
+  .stagger > :nth-child(6) { animation-delay: 200ms; }
+  .stagger > :nth-child(7) { animation-delay: 240ms; }
+  .stagger > :nth-child(8) { animation-delay: 280ms; }
+  .stagger > :nth-child(9) { animation-delay: 320ms; }
+  .stagger > :nth-child(10) { animation-delay: 360ms; }
+  .stagger > :nth-child(11) { animation-delay: 400ms; }
+  .stagger > :nth-child(n + 12) { animation-delay: 440ms; }
+}
+
+@layer components {
+  /* Línea de titular que sube desde una máscara */
+  .reveal-line {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.06em;
+  }
+  .reveal-line > span {
+    display: inline-block;
+    animation: reveal-line 0.75s cubic-bezier(0.2, 0.9, 0.2, 1) var(--d, 0ms) backwards;
+  }
+
+  /* Subrayado naranja que se dibuja */
+  .draw-underline {
+    background-image: linear-gradient(135deg, #ff9a2e, #f26a10);
+    background-repeat: no-repeat;
+    background-position: 0 92%;
+    background-size: 100% 0.22em;
+    animation: underline-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0ms) backwards;
+  }
+
+  /* Etiquetas que aparecen y luego flotan */
+  .tag-float {
+    animation:
+      pop 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) var(--d, 0ms) backwards,
+      float-tag 4.5s ease-in-out calc(var(--d, 0ms) + 0.6s) infinite;
+  }
+  .tag-float:hover {
+    animation: wiggle 0.4s ease-in-out;
+  }
+
+  /* Cinta de precaución que corre (amarillo casco / tinta) */
+  .hazard-tape {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      var(--color-helmet) 0 14px,
+      var(--color-ink) 14px 28px
+    );
+    background-size: 56px 100%;
+    animation: hazard 1.2s linear infinite;
+  }
+
+  /* Destello que cruza un botón al pasar el mouse */
+  .btn-shine {
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-shine::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 40%;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
+    transform: translateX(-120%) skewX(-20deg);
+    pointer-events: none;
+  }
+  .btn-shine:hover:not(:disabled)::after {
+    animation: shine 0.7s ease-out;
+  }
+
+  /* Telón de entrada al iniciar sesión */
+  .login-wipe {
+    animation: wipe-in 0.5s cubic-bezier(0.7, 0, 0.3, 1) both;
+  }
+
+  /* Confeti de la venta registrada */
+  .confetti-piece {
+    position: absolute;
+    left: 50%;
+    top: 2rem;
+    width: 9px;
+    height: 14px;
+    border: 1.5px solid var(--color-ink);
+    border-radius: 2px;
+    opacity: 0;
+    animation: confetti 1.1s cubic-bezier(0.15, 0.7, 0.4, 1) var(--d, 0ms) forwards;
+    pointer-events: none;
+  }
+  .ring-pulse {
+    animation: ring 0.9s ease-out 0.25s backwards;
+    opacity: 0;
+  }
+
+  /* Modales: hoja que sube en el teléfono, aparición en escritorio */
+  .modal-backdrop { animation: fade 0.2s ease-out; }
+  .modal-panel { animation: sheet-up 0.32s cubic-bezier(0.2, 0.9, 0.25, 1); }
+  @media (min-width: 640px) {
+    .modal-panel { animation: modal-pop 0.26s cubic-bezier(0.2, 0.9, 0.25, 1); }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     transition-duration: 0ms !important;
     animation-duration: 0ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
   }
 }

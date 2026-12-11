@@ -17,7 +17,7 @@ function swatch(name) {
 
 export default function ProductGrid({ products, cartQty, rateE4, onAdd }) {
   return (
-    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+    <ul className="stagger grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
       {products.map((p) => {
         const inCart = cartQty.get(p.id) ?? 0;
         const soldOut = p.stock <= 0;
@@ -38,13 +38,15 @@ export default function ProductGrid({ products, cartQty, rateE4, onAdd }) {
             >
               <div className="flex items-start justify-between gap-2">
                 <span
-                  className={`grid h-11 w-11 shrink-0 place-items-center rounded-brand-sm border-2 border-ink font-display text-lg ${swatch(p.name)}`}
+                  className={`grid h-11 w-11 shrink-0 place-items-center rounded-brand-sm border-2 border-ink font-display text-lg transition-transform duration-200 ${disabled ? '' : 'group-hover:-rotate-6 group-hover:scale-110'} ${swatch(p.name)}`}
                   aria-hidden="true"
                 >
                   {p.name.trim().charAt(0).toUpperCase()}
                 </span>
                 {inCart > 0 && (
-                  <span className="grid h-7 min-w-7 place-items-center rounded-full border-2 border-ink bg-navy-900 px-1.5 font-display text-sm text-white tabular-nums">
+                  <span
+                    key={inCart}
+                    className="anim-bump grid h-7 min-w-7 place-items-center rounded-full border-2 border-ink bg-navy-900 px-1.5 font-display text-sm text-white tabular-nums">
                     {inCart}
                   </span>
                 )}
