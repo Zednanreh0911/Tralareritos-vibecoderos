@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, homePathFor, useAuth } from './context/AuthContext.jsx';
 import { RateProvider } from './context/RateContext.jsx';
+import { NetworkProvider } from './context/NetworkContext.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import RateConfigPage from './pages/organizer/RateConfigPage.jsx';
@@ -20,30 +21,32 @@ function HomeRedirect() {
 export default function App() {
   return (
     <AuthProvider>
-      <RateProvider>
-        <BrowserRouter>
-          <Routes>
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/stand/:slug" element={<CatalogPage />} />
+      <NetworkProvider>
+        <RateProvider>
+          <BrowserRouter>
+            <Routes>
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/stand/:slug" element={<CatalogPage />} />
 
-            <Route element={<ProtectedRoute role="emprendedor" />}>
-              <Route path="/pos" element={<PosPage />} />
-              <Route path="/inventory" element={<InventoryPage />} />
-              <Route path="/reports" element={<StandReportPage />} />
-            </Route>
-
-            <Route element={<ProtectedRoute role="organizador" />}>
-              <Route element={<RateStatusGate />}>
-                <Route path="/organizer" element={<DashboardPage />} />
-                <Route path="/organizer/rate" element={<RateConfigPage />} />
-                <Route path="/organizer/stands" element={<StandsPage />} />
+              <Route element={<ProtectedRoute role="emprendedor" />}>
+                <Route path="/pos" element={<PosPage />} />
+                <Route path="/inventory" element={<InventoryPage />} />
+                <Route path="/reports" element={<StandReportPage />} />
               </Route>
-            </Route>
 
-            <Route path="*" element={<HomeRedirect />} />
-          </Routes>
-        </BrowserRouter>
-      </RateProvider>
+              <Route element={<ProtectedRoute role="organizador" />}>
+                <Route element={<RateStatusGate />}>
+                  <Route path="/organizer" element={<DashboardPage />} />
+                  <Route path="/organizer/rate" element={<RateConfigPage />} />
+                  <Route path="/organizer/stands" element={<StandsPage />} />
+                </Route>
+              </Route>
+
+              <Route path="*" element={<HomeRedirect />} />
+            </Routes>
+          </BrowserRouter>
+        </RateProvider>
+      </NetworkProvider>
     </AuthProvider>
   );
 }

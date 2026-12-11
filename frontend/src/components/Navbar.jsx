@@ -4,6 +4,8 @@ import Logo from './Logo.jsx';
 import { homePathFor, useAuth } from '../context/AuthContext.jsx';
 import { useRate } from '../context/RateContext.jsx';
 import { fmtRate } from '../utils/format.js';
+import ConnectionBadge from './offline/ConnectionBadge.jsx';
+import OfflineBanner from './offline/OfflineBanner.jsx';
 
 const LINKS = {
   emprendedor: [
@@ -55,6 +57,7 @@ export default function Navbar() {
           </nav>
 
           <div className="ml-auto flex items-center gap-3">
+            <ConnectionBadge />
             <div
               className="flex items-center gap-2 rounded-brand-md border-2 border-navy-800 bg-navy-900 px-3 py-1.5 text-white"
               title="Tasa del día vigente"
@@ -92,6 +95,7 @@ export default function Navbar() {
         </nav>
       </div>
       <div className="accent-bar h-1" aria-hidden="true" />
+      <OfflineBanner />
     </header>
   );
 }

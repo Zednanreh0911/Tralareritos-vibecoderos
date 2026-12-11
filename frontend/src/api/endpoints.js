@@ -38,6 +38,11 @@ export const salesApi = {
   list: ({ date, stand_id, status } = {}) => api.get(`/sales${qs({ date, stand_id, status })}`),
 };
 
+export const syncApi = {
+  bootstrap: () => api.get('/sync/bootstrap'),
+  sales: (sales) => api.post('/sync/sales', { sales }),
+};
+
 export const reportsApi = {
   stand: ({ date, stand_id } = {}) => api.get(`/reports/stand${qs({ date, stand_id })}`),
   general: ({ date } = {}) => api.get(`/reports/general${qs({ date })}`),
