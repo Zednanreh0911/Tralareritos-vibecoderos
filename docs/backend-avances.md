@@ -22,7 +22,7 @@
 | **4.** Catálogo público QR + pago móvil repetido | ⏳ Pendiente |
 | **5.** Sync offline idempotente + `/bootstrap` | ⏳ Pendiente |
 
-Pruebas: **149 pasando, 0 fallando** (`cd backend && npm test`). Cobertura del código de
+Pruebas: **154 pasando, 0 fallando** (`cd backend && npm test`). Cobertura del código de
 endpoints, middlewares y utilidades: 100 % de líneas.
 
 ---
@@ -73,7 +73,7 @@ Detalle completo en `docs/plan-respaldo-tasas.md`.
 
 ### T7. Stands (Paso B3)
 - [x] `GET /api/stands` — organizador, con sus dueños.
-- [x] `POST /api/stands` — organizador; genera el slug desde el nombre (sin acentos).
+- [x] `POST /api/stands` — organizador; genera el slug desde el nombre (sin acentos) y acepta opcionalmente `entrepreneur: { name, email, password }` para crear la cuenta del emprendedor en la misma transacción.
 - [x] `PATCH /api/stands/:id` — organizador; nombre, descripción, activo.
 
 ### T8. Pruebas automáticas
@@ -89,6 +89,7 @@ Detalle completo en `docs/plan-respaldo-tasas.md`.
 
 ### T10. Ventas (Paso B5)
 - [x] `POST /api/sales` (`emprendedor`) en una transacción: idempotencia por `client_sale_id` (`200` + `already_existed: true`), validación de `rate_applied` (`422 INVALID_RATE`, acepta string o número), precios (`409 PRICE_CHANGED`), cuadre con `checkPayments` (`422 PAYMENT_MISMATCH`), pago móvil duplicado (`409 DUPLICATE_PAGO_MOVIL`) y descuento atómico de stock (`WHERE stock >= qty`, ordenado por `product_id`, `409 STOCK_INSUFICIENTE`).
+- [x] Validación de bancos nacionales (`src/utils/banks.js`, códigos BCV/SUDEBAN): `bank_code` obligatorio y validado en `PAGO_MOVIL` (`IN`), más `GET /api/payments/banks` para el desplegable del frontend.
 - [x] `GET /api/sales?date=&stand_id=&status=` con filtro de fecha en `America/Caracas` y orden `sold_at DESC`.
 
 ---
@@ -113,6 +114,7 @@ Detalle completo en `docs/plan-respaldo-tasas.md`.
 | DELETE | `/api/products/:id` | autenticado (dueño u organizador) |
 | POST | `/api/sales` | emprendedor |
 | GET | `/api/sales` | autenticado |
+| GET | `/api/payments/banks` | público |
 
 Formato exacto de cada respuesta: `backend/README.md` y `docs/contrato-api.md` (v2).
 
@@ -122,14 +124,13 @@ Formato exacto de cada respuesta: `backend/README.md` y `docs/contrato-api.md` (
 
 El contrato v2 se alineó con lo implementado en el backend (`docs/frontend-avances.md` §"Para el backend").
 - [x] Copiar `utils/money.js` del contrato (sección 2).
-- [ ] Por acordar: que `POST /api/stands` pueda crear el usuario emprendedor (`entrepreneur: { name, email, password }`).
+- [x] `POST /api/stands` acepta opcionalmente `entrepreneur: { name, email, password }` y crea el usuario emprendedor en la misma transacción.
 
 ---
 
 ## Tareas pendientes (siguientes pasos)
 
-### P1. Pendiente por acordar (contrato v2)
-- [ ] Por acordar: `entrepreneur` en `POST /api/stands`.
+*(P1, P2 y P3 completadas; siguiente paso: P4 Reportes).*
 
 ### P4. Reportes (Paso B6)
 - [ ] `GET /api/reports/stand` y `GET /api/reports/general` (solo ventas `COMPLETED`, fechas en zona Caracas, neto por método).
