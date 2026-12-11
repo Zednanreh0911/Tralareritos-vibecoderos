@@ -22,7 +22,7 @@
 | **4.** Catálogo público QR + pago móvil repetido | ⏳ Pendiente |
 | **5.** Sync offline idempotente + `/bootstrap` | ⏳ Pendiente |
 
-Pruebas: **154 pasando, 0 fallando** (`cd backend && npm test`). Cobertura del código de
+Pruebas: **158 pasando, 0 fallando** (`cd backend && npm test`). Cobertura del código de
 endpoints, middlewares y utilidades: 100 % de líneas.
 
 ---
@@ -71,9 +71,10 @@ Detalle completo en `docs/plan-respaldo-tasas.md`.
 - [x] Bloqueo (`pg_advisory_xact_lock`) para no insertar dos tasas automáticas a la vez.
 - [x] Escenario 2: con la tasa ya guardada, nada depende de internet.
 
-### T7. Stands (Paso B3)
+### T7. Stands y emprendedores (Paso B3)
 - [x] `GET /api/stands` — organizador, con sus dueños.
 - [x] `POST /api/stands` — organizador; genera el slug desde el nombre (sin acentos) y acepta opcionalmente `entrepreneur: { name, email, password }` para crear la cuenta del emprendedor en la misma transacción.
+- [x] `POST /api/stands/:id/entrepreneurs` — organizador; añade un usuario `emprendedor` a un stand existente.
 - [x] `PATCH /api/stands/:id` — organizador; nombre, descripción, activo.
 
 ### T8. Pruebas automáticas
@@ -107,6 +108,7 @@ Detalle completo en `docs/plan-respaldo-tasas.md`.
 | PUT | `/api/settings/rate` | organizador |
 | GET | `/api/stands` | organizador |
 | POST | `/api/stands` | organizador |
+| POST | `/api/stands/:id/entrepreneurs` | organizador |
 | PATCH | `/api/stands/:id` | organizador |
 | GET | `/api/products` | autenticado |
 | POST | `/api/products` | autenticado |
@@ -117,6 +119,17 @@ Detalle completo en `docs/plan-respaldo-tasas.md`.
 | GET | `/api/payments/banks` | público |
 
 Formato exacto de cada respuesta: `backend/README.md` y `docs/contrato-api.md` (v2).
+
+---
+
+## Para el frontend (lógica de roles y cambios recientes)
+
+1. **Roles de la aplicación:**
+   - **`organizador`:** gestiona toda la feria desde su panel: configura la tasa (`/api/settings/rate*`), crea/edita stands (`GET/POST/PATCH /api/stands`), añade emprendedores (al crear el stand con `entrepreneur` en `POST /api/stands`, o sobre un stand existente con `POST /api/stands/:id/entrepreneurs`), administra productos de cualquier stand (`?stand_id=`) y consulta ventas (`GET /api/sales`). **No** cobra en caja (`POST /api/sales` responde `403 FORBIDDEN`).
+   - **`emprendedor`:** accede al apartado de cobro/caja (`POST /api/sales`) y a la gestión de productos y ventas de **su propio stand** (`GET/POST/PATCH/DELETE /api/products`, `GET /api/sales`).
+2. **Pago Móvil con banco nacional obligatorio:**
+   - Consumir `GET /api/payments/banks` (público) para poblar el desplegable con los 27 bancos oficiales (BCV/SUDEBAN).
+   - En `POST /api/sales`, cuando `method === "PAGO_MOVIL"` y `direction === "IN"`, ahora **`bank_code` es obligatorio** (y se valida contra la lista oficial; si falta o no es válido → `400 VALIDATION_ERROR`).
 
 ---
 

@@ -260,8 +260,8 @@ Para `organizador`: `stand_id`, `stand_name` y `stand_slug` son `null`.
 Reglas de validación de `SaleInput`:
 - `items`: mínimo 1; `quantity` entero > 0; no repetir `product_id` (el frontend agrupa).
 - `payments`: mínimo 1 con `direction = IN`; `amount_cents` entero > 0.
-- `PAGO_MOVIL` con `direction = IN` → `reference_code` **obligatorio** (solo dígitos, 4 a 20). `bank_code` opcional (4 dígitos, ej. `"0102"`).
-- `PAGO_MOVIL` con `direction = CHANGE` → `reference_code` opcional.
+- `PAGO_MOVIL` con `direction = IN` → `reference_code` **obligatorio** (solo dígitos, 4 a 20) y `bank_code` **obligatorio** (código de 4 dígitos de un banco nacional aceptado, ver `GET /api/payments/banks`, ej. `"0102"`).
+- `PAGO_MOVIL` con `direction = CHANGE` → `reference_code` y `bank_code` opcionales (si viene `bank_code`, debe ser de la lista oficial).
 - Totales: el frontend **no los manda**; el backend los calcula con `computeTotals` usando `unit_price_usd_cents` y `rate_applied`.
 
 ---
@@ -362,9 +362,16 @@ Sin DolarApi → `502 RATE_PROVIDER_UNAVAILABLE` (el frontend oculta el botón "
 // 201
 { "stand": { /* igual que en GET /api/stands */ } }
 ```
-Si `slug` no viene, el backend lo genera desde `name`. Slug repetido → `409 DUPLICATE_SLUG`.
+Si `slug` no viene, el backend lo genera desde `name`. `entrepreneur` es opcional: si viene (`password` mínimo 6 caracteres), crea la cuenta del emprendedor asociada en la misma transacción. Slug repetido → `409 DUPLICATE_SLUG`; email repetido → `409 DUPLICATE`.
 
-> ⚠️ **Pendiente de acordar:** el backend todavía **no** acepta `entrepreneur` (crea el stand sin cuenta de emprendedor), así que hoy no hay forma de crear desde la app el usuario dueño de un stand nuevo. Por definir entre frontend y backend.
+**`POST /api/stands/:id/entrepreneurs`** — solo `organizador` (añade un emprendedor a un stand existente)
+```json
+// Request
+{ "name": "Carlos Pérez", "email": "carlos@feria.com", "password": "feria123" }
+// 201
+{ "stand": { /* igual que en GET /api/stands, con el nuevo dueño en owners */ } }
+```
+Email repetido → `409 DUPLICATE`; stand inexistente → `404 NOT_FOUND`.
 
 **`PATCH /api/stands/:id`** — solo `organizador`
 ```json
@@ -449,6 +456,17 @@ Errores con `details`:
 - Orden: `sold_at DESC`.
 ```json
 { "sales": [ /* Sale */ ] }
+```
+
+**`GET /api/payments/banks`** — **sin token** (lista oficial BCV/SUDEBAN de 27 bancos nacionales para el desplegable de Pago Móvil)
+```json
+{
+  "banks": [
+    { "code": "0102", "name": "Banco de Venezuela" },
+    { "code": "0105", "name": "Banco Mercantil" },
+    { "code": "0134", "name": "Banesco" }
+  ]
+}
 ```
 
 ### 5.7 Reportes
